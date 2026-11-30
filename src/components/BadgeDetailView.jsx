@@ -12,7 +12,6 @@ import { ALL_BADGES } from '../data/badgesData';
 import {
   CardCornerOrnaments,
   CrownIcon,
-  ImperialAvatarCrown,
   TrophyGoldIcon,
   StarGoldIcon,
   UsersGoldIcon,
@@ -204,20 +203,13 @@ export default function BadgeDetailView({
                 </div>
               </div>
 
-              {/* Crowned Medallion Floating Above Pedestal */}
-              <div className="relative z-20 -mb-14 sm:-mb-16 animate-float-majestic">
-                <div className="relative w-[290px] h-[290px] sm:w-[345px] sm:h-[345px] flex items-center justify-center">
-                  <div className="absolute inset-4 rounded-full p-[7px] avatar-gold-ring">
-                    <div className="relative w-full h-full rounded-full bg-gradient-to-b from-[#3d140c]/95 via-[#180a08]/95 to-[#2f1109]/95 flex items-center justify-center p-3.5 shadow-[inset_0_0_46px_rgba(255,134,36,0.52)]">
-                      <BadgeEmblem
-                        badge={activeBadge}
-                        className="relative z-10 w-full h-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)]"
-                      />
-                    </div>
-                  </div>
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 drop-shadow-[0_6px_18px_rgba(255,184,54,0.95)]">
-                    <ImperialAvatarCrown className="w-[82px] h-[64px]" />
-                  </div>
+              {/* Custom SVG Badge Floating Above Pedestal */}
+              <div className="relative z-20 -mb-10 sm:-mb-12 animate-float-majestic">
+                <div className="relative w-[250px] h-[250px] sm:w-[300px] sm:h-[300px] flex items-center justify-center">
+                  <BadgeEmblem
+                    badge={activeBadge}
+                    className="relative z-10 w-full h-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.9)]"
+                  />
                 </div>
               </div>
 
