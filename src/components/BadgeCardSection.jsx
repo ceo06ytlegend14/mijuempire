@@ -1,6 +1,6 @@
 import React from 'react';
 import { CaretRight } from './PhosphorIcons';
-import { CategoryIcon, CardCornerOrnaments } from './ImperialIcons';
+import { CategoryIcon } from './ImperialIcons';
 import BadgeTile from './BadgeTile';
 
 export default function BadgeCardSection({
@@ -17,16 +17,14 @@ export default function BadgeCardSection({
     : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-6';
 
   return (
-    <section className="imperial-card rounded-[14px] px-4 sm:px-5 pt-4 pb-5 flex flex-col justify-between transition-all duration-300">
-      <CardCornerOrnaments />
-
-      {/* Section Header */}
-      <div className="relative z-10 flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-[#d4a44c]/18">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 flex items-center justify-center shrink-0">
-            <CategoryIcon type={category.icon || category.iconType} className="w-6 h-6" />
+    <section className="imperial-card rounded-[16px] px-3 sm:px-4 pt-3 pb-3.5 flex flex-col justify-between transition-all duration-300">
+      {/* Clean Borderless Section Header */}
+      <div className="relative z-10 flex items-center justify-between gap-2 pb-1.5 mb-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-6 h-6 flex items-center justify-center shrink-0">
+            <CategoryIcon type={category.icon || category.iconType} className="w-5 h-5" />
           </div>
-          <h3 className="font-serif-display text-[17.5px] sm:text-[18.5px] font-semibold text-[#f8e6c2] tracking-[0.01em] truncate">
+          <h3 className="font-serif-display text-[17px] sm:text-[18px] font-semibold text-[#f8e6c2] tracking-[0.01em] truncate">
             {category.title}
           </h3>
         </div>
@@ -44,9 +42,9 @@ export default function BadgeCardSection({
         </button>
       </div>
 
-      {/* Badge Grid — Full-fit, uniform optical sizing, zero hover box, rarity-tiered light & aggressive hover FX */}
+      {/* Badge Grid — Borderless, Full-fit, Uniform Optical Sizing */}
       <div
-        className={`relative z-10 grid ${gridColsClass} gap-x-2 gap-y-4 items-start`}
+        className={`relative z-10 grid ${gridColsClass} gap-x-1 gap-y-3 items-start`}
       >
         {category.badges.map((badge) => (
           <BadgeTile

@@ -7,6 +7,7 @@ import {
   Crown,
   UsersThree,
   GearSix,
+  GameController,
   X,
 } from './PhosphorIcons';
 import {
@@ -19,6 +20,7 @@ import { USER_PROFILE } from '../data/badgesData';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: House },
+  { id: 'arena', label: 'Dragon Trials', icon: GameController, isNew: true },
   { id: 'profile', label: 'Profile', icon: UserCircle },
   { id: 'badges', label: 'Badges', icon: Trophy },
   { id: 'achievements', label: 'Achievements', icon: Star },
@@ -34,6 +36,7 @@ export default function Sidebar({
   onCloseMobile,
   collapsed = false,
   profile,
+  unclaimedAchievementsCount = 0,
 }) {
   const user = profile || USER_PROFILE;
   const xpPct = Math.min(100, Math.round((user.xpCurrent / user.xpTarget) * 100));
@@ -114,7 +117,7 @@ export default function Sidebar({
         className={`relative z-10 flex flex-col gap-1 mt-1 ${isCompact ? 'px-2' : 'px-0'}`}
         aria-label="Main navigation"
       >
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ id, label, icon: Icon, isNew }) => {
           const isActive =
             activeTab === id || (id === 'badges' && activeTab === 'badge-detail');
           return (
@@ -148,6 +151,8 @@ export default function Sidebar({
                 className={`shrink-0 transition-all ${
                   isActive
                     ? 'text-[#f8cf70] drop-shadow-[0_0_10px_rgba(248,207,112,0.75)] scale-105'
+                    : isNew
+                    ? 'text-[#ff9c40] group-hover:text-[#ffd56b]'
                     : 'text-[#b69c74] group-hover:text-[#ecc168]'
                 }`}
               />
@@ -155,6 +160,16 @@ export default function Sidebar({
               {!isCompact && (
                 <>
                   <span className="tracking-[0.015em] flex-1">{label}</span>
+                  {isNew && !isActive && (
+                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#d9381e] to-[#e69a28] text-[#fff6de] shadow-[0_0_10px_rgba(235,120,38,0.5)]">
+                      PLAY
+                    </span>
+                  )}
+                  {id === 'achievements' && unclaimedAchievementsCount > 0 && !isActive && (
+                    <span className="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold bg-[#ffd86b] text-[#1a0d05] flex items-center justify-center shadow-[0_0_10px_rgba(255,216,107,0.75)]">
+                      {unclaimedAchievementsCount}
+                    </span>
+                  )}
                   {isActive && (
                     <span className="flex items-center gap-1 pr-1" aria-hidden="true">
                       <svg className="w-3 h-3 text-[#ffe7a3] drop-shadow-[0_0_6px_#ffd66b]" viewBox="0 0 16 16" fill="currentColor">

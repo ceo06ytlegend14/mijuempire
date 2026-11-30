@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Sparkle } from './components/PhosphorIcons';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
@@ -8,6 +8,7 @@ import PromoCard from './components/PromoCard';
 import BadgeLibraryView from './components/BadgeLibraryView';
 import BadgeDetailView from './components/BadgeDetailView';
 import ShareCardModal from './components/ShareCardModal';
+import ImperialArenaGame from './components/ImperialArenaGame';
 import {
   ProfileView,
   AchievementsView,
@@ -22,6 +23,10 @@ import {
   USER_PROFILE,
 } from './data/badgesData';
 import {
+  DEFAULT_ARENA_STATS,
+  buildLiveAchievements,
+} from './data/achievementsData';
+import {
   playChime,
   playEquipGong,
   playUnlockFanfare,
@@ -34,7 +39,7 @@ const STORAGE_KEY = 'empire-of-chinese-state-v4';
 const INITIAL_BADGE_PROGRESS = {
   'leg-celestial': 65,
   'leg-timeless': 78,
-  'exc-royal-vip': 40,
+  'exc-vip': 40,
   'p2rare-pioneer': 85,
   'evt-metaverse': 55,
   'rare-celestial-achiever': 70,
@@ -78,6 +83,10 @@ export default function App() {
   const [claimedQuests, setClaimedQuests] = useState(
     saved?.claimedQuests || []
   );
+  const [arenaStats, setArenaStats] = useState({
+    ...DEFAULT_ARENA_STATS,
+    ...(saved?.arenaStats || {}),
+  });
   const [prefs, setPrefs] = useState({
     publicShowcase: true,
     unlockAlerts: true,
@@ -99,13 +108,33 @@ export default function App() {
           trackedBadges,
           badgeProgress,
           claimedQuests,
+          arenaStats,
           prefs,
         })
       );
     } catch {
       // ignore storage quota errors
     }
-  }, [profile, equippedBadgeId, trackedBadges, badgeProgress, claimedQuests, prefs]);
+  }, [profile, equippedBadgeId, trackedBadges, badgeProgress, claimedQuests, arenaStats, prefs]);
+
+  const liveAchievements = useMemo(
+    () =>
+      buildLiveAchievements({
+        arenaStats,
+        profile,
+        badgeProgress,
+        allBadges: ALL_BADGES,
+      }),
+    [arenaStats, profile, badgeProgress]
+  );
+
+  const unclaimedAchievementsCount = useMemo(
+    () =>
+      liveAchievements.filter(
+        (a) => a.isComplete && !claimedQuests.includes(a.id)
+      ).length,
+    [liveAchievements, claimedQuests]
+  );
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -222,11 +251,96 @@ export default function App() {
   };
 
   const handleClaimQuest = (quest) => {
-    if (claimedQuests.includes(quest.id)) return;
+    if (!quest || claimedQuests.includes(quest.id)) return;
     playUnlockFanfare(soundOn);
     setClaimedQuests((prev) => [...prev, quest.id]);
     awardXpAndPoints(quest.xp, quest.honor ?? 250, 0);
+
+    // Apply bonus badge trial progress if linked to a locked badge!
+    if (quest.boostBadgeId && quest.boostAmount > 0) {
+      const targetBadge = ALL_BADGES.find((b) => b.id === quest.boostBadgeId);
+      const current = badgeProgress[quest.boostBadgeId] ?? 100;
+      if (targetBadge && current < 100) {
+        const next = Math.min(100, current + quest.boostAmount);
+        setBadgeProgress((prev) => ({ ...prev, [quest.boostBadgeId]: next }));
+        if (next >= 100) {
+          const bonusXp = targetBadge.xp ?? 650;
+          awardXpAndPoints(bonusXp, Math.round(bonusXp * 0.4), 1);
+          setNotifications((prev) => [
+            {
+              id: `ach-unlock-${targetBadge.id}-${Date.now()}`,
+              title: `${targetBadge.name} Unlocked!`,
+              detail: `Completed via Achievement “${quest.title}” (+${bonusXp} XP).`,
+              time: 'Just now',
+              unread: true,
+              badgeImage: targetBadge.image,
+            },
+            ...prev,
+          ]);
+          showToast(
+            `Claimed ${quest.reward} & UNLOCKED “${targetBadge.name}” (+${bonusXp} XP)!`
+          );
+          return;
+        }
+        showToast(
+          `Claimed ${quest.reward} & +${quest.honor} Pts! “${targetBadge.name}” is now ${next}%!`
+        );
+        return;
+      }
+    }
+
     showToast(`Claimed ${quest.reward} & +${quest.honor} Empire Points!`);
+  };
+
+  const handleCompleteArenaRun = (summary) => {
+    if (!summary) return;
+    awardXpAndPoints(summary.earnedXp, summary.earnedPoints, 0);
+
+    setArenaStats((prev) => ({
+      totalSlain: (prev.totalSlain || 0) + (summary.slain || 0),
+      bossesSlain: (prev.bossesSlain || 0) + (summary.bossesSlain || 0),
+      bestWave: Math.max(prev.bestWave || 0, summary.wave || 1),
+      bestScore: Math.max(prev.bestScore || 0, summary.score || 0),
+      maxCombo: Math.max(prev.maxCombo || 0, summary.maxCombo || 0),
+      relicsCollected: (prev.relicsCollected || 0) + (summary.relics?.length || 0),
+      shrinesFound: (prev.shrinesFound || 0) + (summary.shrinesFound || 0),
+      ultimatesUsed: (prev.ultimatesUsed || 0) + (summary.ultimatesUsed || 0),
+      runsCompleted: (prev.runsCompleted || 0) + 1,
+    }));
+
+    // Advance the next locked/in-progress badge directly from Dragon Trials gameplay!
+    const lockedBadge = ALL_BADGES.find((b) => (badgeProgress[b.id] ?? 100) < 100);
+    if (lockedBadge && summary.trialBoost > 0) {
+      const current = badgeProgress[lockedBadge.id] ?? 100;
+      const next = Math.min(100, current + summary.trialBoost);
+      setBadgeProgress((prev) => ({ ...prev, [lockedBadge.id]: next }));
+      if (next >= 100) {
+        playUnlockFanfare(soundOn);
+        const rewardXp = lockedBadge.xp ?? 650;
+        awardXpAndPoints(rewardXp, Math.round(rewardXp * 0.4), 1);
+        setNotifications((prev) => [
+          {
+            id: `arena-unlock-${lockedBadge.id}-${Date.now()}`,
+            title: `${lockedBadge.name} Unlocked in Arena!`,
+            detail: `Earned in Dragon Trials (+${rewardXp} bonus XP).`,
+            time: 'Just now',
+            unread: true,
+            badgeImage: lockedBadge.image,
+          },
+          ...prev,
+        ]);
+        showToast(`Dragon Trials Unlock! “${lockedBadge.name}” unlocked (+${rewardXp} XP)!`);
+        return;
+      }
+      showToast(
+        `Dragon Trials: +${summary.earnedPoints} Pts & “${lockedBadge.name}” now ${next}%!`
+      );
+      return;
+    }
+
+    showToast(
+      `Dragon Trials Complete! +${summary.earnedXp} XP & +${summary.earnedPoints} Empire Points!`
+    );
   };
 
   const handleUpdateProfile = (patch) => {
@@ -302,6 +416,7 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
         collapsed={sidebarCollapsed}
         profile={profile}
+        unclaimedAchievementsCount={unclaimedAchievementsCount}
       />
 
       {/* Main Content Stage */}
@@ -311,6 +426,7 @@ export default function App() {
           <>
             <HeroBanner
               onExploreBadges={() => handleSelectTab('badges')}
+              onPlayArena={() => handleSelectTab('arena')}
               topBar={renderTopBar(true, 'Search badges, ranks...')}
               profile={profile}
               showEmbers={prefs.emberEffects}
@@ -379,6 +495,22 @@ export default function App() {
           <>
             {renderTopBar(false)}
             <main className="flex-1 px-4 sm:px-6 lg:px-7 py-6 max-w-[1440px] w-full mx-auto">
+              {activeTab === 'arena' && (
+                <ImperialArenaGame
+                  equippedBadge={equippedBadge}
+                  onSelectEquipBadge={handleEquipBadge}
+                  onCompleteRun={handleCompleteArenaRun}
+                  arenaStats={arenaStats}
+                  liveAchievements={liveAchievements}
+                  claimedQuests={claimedQuests}
+                  onClaimQuest={handleClaimQuest}
+                  onNavigateAchievements={() => handleSelectTab('achievements')}
+                  soundEnabled={soundOn}
+                  onToggleSound={() => handleTogglePref('soundEffects')}
+                  badgeProgress={badgeProgress}
+                />
+              )}
+
               {activeTab === 'profile' && (
                 <ProfileView
                   profile={profile}
@@ -391,9 +523,12 @@ export default function App() {
 
               {activeTab === 'achievements' && (
                 <AchievementsView
+                  liveAchievements={liveAchievements}
+                  arenaStats={arenaStats}
                   claimedQuests={claimedQuests}
                   onClaimQuest={handleClaimQuest}
                   onSelectBadge={handleOpenBadgeDetail}
+                  onPlayArena={() => handleSelectTab('arena')}
                   badgeArtMode={badgeArtMode}
                 />
               )}

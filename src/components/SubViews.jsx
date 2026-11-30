@@ -13,6 +13,7 @@ import {
   Gift,
   PaintBrush,
   SpeakerHigh,
+  Sword,
 } from './PhosphorIcons';
 import {
   ALL_BADGES,
@@ -173,118 +174,141 @@ export function ProfileView({
 }
 
 export function AchievementsView({
+  liveAchievements = [],
+  arenaStats = {},
   claimedQuests,
   onClaimQuest,
   onSelectBadge,
-  badgeArtMode = 'svg',
+  onPlayArena,
+  badgeArtMode = 'raster',
 }) {
-  const milestones = [
-    {
-      id: 'quest-dynasty-61',
-      title: 'Grand Collector of the Dynasty',
-      detail: 'Collect all 61 Imperial Badges across Pages 1 & 2',
-      progress: 61,
-      target: 61,
-      reward: '+1,500 XP',
-      xp: 1500,
-      honor: 350,
-      badge: ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0],
-    },
-    {
-      id: 'quest-honor-15k',
-      title: 'Supreme Honor Sovereign',
-      detail: 'Reach 15,000 total Imperial Honor Points',
-      progress: 12450,
-      target: 15000,
-      reward: '+2,000 XP',
-      xp: 2000,
-      honor: 500,
-      badge: ALL_BADGES.find((b) => b.id === 'celestial-ruler') || ALL_BADGES[14],
-    },
-    {
-      id: 'quest-lunar-4',
-      title: 'Festival Guardian',
-      detail: 'Unlock all 4 Lunar & Imperial Event badges',
-      progress: 4,
-      target: 4,
-      reward: '+800 XP',
-      xp: 800,
-      honor: 200,
-      badge: ALL_BADGES.find((b) => b.id === 'new-year-blessing') || ALL_BADGES[18],
-    },
-    {
-      id: 'quest-mentor-5',
-      title: 'Mentor of the Jade Court',
-      detail: 'Guide 5 apprentices to Noble Rank',
-      progress: 5,
-      target: 5,
-      reward: '+950 XP',
-      xp: 950,
-      honor: 250,
-      badge: ALL_BADGES.find((b) => b.id === 'mentor') || ALL_BADGES[30],
-    },
-  ];
+  const milestones = liveAchievements;
+  const readyCount = milestones.filter(
+    (m) => m.isComplete && !claimedQuests.includes(m.id)
+  ).length;
 
   return (
     <div className="space-y-4">
+      {/* Header + Gameplay Launch CTA */}
       <div className="imperial-card rounded-2xl p-5 flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="font-serif-display text-[26px] font-bold text-[#fff4de]">
             Imperial Achievements
           </h2>
           <p className="text-[13px] text-[#bfa98a]">
-            Claim completed dynasty decrees to earn Honor Points and Journey XP
+            Connected live with Dragon Trials gameplay — fight, find shrines &amp; claim XP, Empire Points, and Badge boosts
           </p>
         </div>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1b1411] border border-[#d4a44c]/30">
-          <Star size={18} weight="fill" className="text-[#f4c65c]" />
-          <span className="text-[13px] font-semibold text-[#fff3da]">
-            {claimedQuests.length} / {milestones.length} Claimed
-          </span>
+
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1b1411]">
+            <Star size={17} weight="fill" className="text-[#f4c65c]" />
+            <span className="text-[13px] font-semibold text-[#fff3da]">
+              {claimedQuests.length} / {milestones.length} Claimed
+            </span>
+          </div>
+
+          {readyCount > 0 && (
+            <button
+              onClick={() =>
+                milestones
+                  .filter((m) => m.isComplete && !claimedQuests.includes(m.id))
+                  .forEach((m) => onClaimQuest(m))
+              }
+              className="btn-gold-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12.5px] font-extrabold cursor-pointer"
+            >
+              <Gift size={15} weight="fill" /> Claim All ({readyCount})
+            </button>
+          )}
+
+          {onPlayArena && (
+            <button
+              onClick={onPlayArena}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12.5px] font-bold bg-gradient-to-b from-[#b91c1c] via-[#921313] to-[#630a0a] text-[#fff6df] hover:brightness-115 cursor-pointer"
+            >
+              <Sword size={15} weight="fill" className="text-[#ffd86b]" /> Play Dragon Trials
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Live Arena Combat & Discovery Telemetry */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        {[
+          { label: 'Foes Slain', val: (arenaStats.totalSlain || 0).toLocaleString(), color: '#fff3da' },
+          { label: 'Shrines & Chests Found', val: arenaStats.shrinesFound || 0, color: '#4ade80' },
+          { label: 'Bosses Vanquished', val: arenaStats.bossesSlain || 0, color: '#f87171' },
+          { label: 'Best Combo', val: `${arenaStats.maxCombo || 0}x`, color: '#fb923c' },
+          { label: 'Best Wave', val: `Wave ${Math.max(1, arenaStats.bestWave || 1)}`, color: '#ffd86b' },
+        ].map((stat) => (
+          <div key={stat.label} className="imperial-card rounded-xl px-4 py-3 text-center">
+            <div className="text-[10.5px] uppercase tracking-wider text-[#a99476]">
+              {stat.label}
+            </div>
+            <div
+              className="mt-0.5 text-[19px] font-bold tabular-nums"
+              style={{ color: stat.color }}
+            >
+              {stat.val}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* 8 Live Gameplay-Connected Achievement Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {milestones.map((m) => {
-          const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
-          const isComplete = pct >= 100;
           const isClaimed = claimedQuests.includes(m.id);
+          const boostBadge = m.boostBadgeId
+            ? ALL_BADGES.find((b) => b.id === m.boostBadgeId)
+            : null;
 
           return (
             <div
               key={m.id}
-              className="imperial-card rounded-2xl p-5 flex items-center gap-4"
+              className="imperial-card rounded-2xl p-4 sm:p-5 flex items-center gap-4"
             >
               <button
                 onClick={() => onSelectBadge(m.badge)}
-                className="w-20 h-20 shrink-0 cursor-pointer transition-transform hover:scale-105"
+                className="w-20 h-20 shrink-0 cursor-pointer transition-transform hover:scale-110"
               >
                 <BadgeArtwork badge={m.badge} mode={badgeArtMode} />
               </button>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-serif-display text-[17px] font-semibold text-[#fff3da] truncate">
-                    {m.title}
-                  </h3>
-                  <span className="text-[11px] font-bold text-[#f3ca70] shrink-0">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#d9b266]">
+                      {m.category}
+                    </span>
+                    <h3 className="font-serif-display text-[17px] font-semibold text-[#fff3da] truncate">
+                      {m.title}
+                    </h3>
+                  </div>
+                  <span className="text-[11.5px] font-bold text-[#ffd86b] shrink-0 text-right">
                     {m.reward}
+                    <span className="block text-[10px] text-[#4ade80]">+{m.honor} Pts</span>
                   </span>
                 </div>
                 <p className="mt-0.5 text-[12px] text-[#b4a186]">{m.detail}</p>
-                <div className="mt-2.5 h-2 rounded-full bg-[#241b16] border border-[#d4a44c]/20 overflow-hidden">
+                {boostBadge && m.boostAmount > 0 && (
+                  <p className="mt-0.5 text-[11px] text-[#7dd3fc]">
+                    Bonus: +{m.boostAmount}% progress toward <strong>{boostBadge.name}</strong>
+                  </p>
+                )}
+                <div className="mt-2.5 h-2 rounded-full bg-[#241b16] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#b87b24] via-[#f1c462] to-[#fff0b3]"
-                    style={{ width: `${pct}%` }}
+                    className="h-full rounded-full bg-gradient-to-r from-[#b87b24] via-[#f1c462] to-[#fff0b3] transition-all duration-300"
+                    style={{ width: `${m.pct}%` }}
                   />
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-[#cbb89b]">
-                  <span>
-                    {m.progress.toLocaleString()} / {m.target.toLocaleString()} ({pct}%)
+                  <span className="tabular-nums">
+                    {m.progress.toLocaleString()} / {m.target.toLocaleString()} ({m.pct}%)
                   </span>
-                  {isComplete && !isClaimed ? (
+                  {m.isComplete && !isClaimed ? (
                     <button
                       onClick={() => onClaimQuest(m)}
-                      className="btn-gold-cta inline-flex items-center gap-1 px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer"
+                      className="btn-gold-cta inline-flex items-center gap-1 px-3 py-1 rounded-md text-[11px] font-extrabold cursor-pointer"
                     >
                       <Gift size={13} weight="bold" /> Claim Reward
                     </button>
@@ -293,7 +317,12 @@ export function AchievementsView({
                       <Check size={13} weight="bold" /> Claimed
                     </span>
                   ) : (
-                    <span className="text-[#a08d72]">In Progress</span>
+                    <button
+                      onClick={onPlayArena}
+                      className="text-[#f0c76e] hover:text-[#fff1c7] font-semibold cursor-pointer"
+                    >
+                      Play to Earn →
+                    </button>
                   )}
                 </div>
               </div>

@@ -13,12 +13,12 @@ const SPARK_SLOTS = [
 ];
 
 const SIZE_CLASSES = {
-  // 5-col primary cards on Page 1 & Page 2 — fills nearly full box!
-  md: 'w-full max-w-[132px] h-[100px] sm:h-[112px]',
+  // 5-col primary cards on Page 1 & Page 2 — large, clean, borderless full-fit!
+  md: 'w-full max-w-[144px] h-[108px] sm:h-[118px]',
   // 6-col Rank card on Page 1 — fits tightly and uniformly!
-  compact: 'w-full max-w-[106px] h-[90px] sm:h-[98px]',
+  compact: 'w-full max-w-[116px] h-[96px] sm:h-[104px]',
   // Related Badges on Page 3
-  sm: 'w-full max-w-[96px] h-[82px] sm:h-[88px]',
+  sm: 'w-full max-w-[104px] h-[86px] sm:h-[94px]',
 };
 
 export default function BadgeTile({

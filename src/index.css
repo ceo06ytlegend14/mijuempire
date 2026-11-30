@@ -51,74 +51,60 @@
   color: transparent;
 }
 
-/* Ornate Imperial Card */
+/* Sleek Borderless Imperial Glass Surface */
 .imperial-card {
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(24, 18, 15, 0.88) 0%,
-    rgba(16, 12, 10, 0.94) 72%,
-    rgba(30, 19, 13, 0.92) 100%
+    rgba(24, 18, 15, 0.72) 0%,
+    rgba(14, 10, 9, 0.84) 72%,
+    rgba(24, 16, 11, 0.78) 100%
   );
-  border: 1px solid rgba(212, 166, 82, 0.34);
+  border: none;
   box-shadow:
-    0 12px 34px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 227, 158, 0.14),
-    inset 0 -18px 34px rgba(176, 108, 34, 0.08);
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 227, 158, 0.06);
   backdrop-filter: blur(8px);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .imperial-card:hover {
-  border-color: rgba(235, 190, 98, 0.52);
   box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.72),
-    0 0 24px rgba(212, 158, 62, 0.08),
-    inset 0 1px 0 rgba(255, 232, 168, 0.22),
-    inset 0 -20px 36px rgba(190, 118, 38, 0.11);
+    0 14px 36px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 232, 168, 0.11);
 }
 
-/* Library Page 2 ornate double-gold framed card */
+/* Library Page 2 sleek borderless dark-glass surface */
 .imperial-library-card {
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(20, 14, 12, 0.90) 0%,
-    rgba(13, 9, 8, 0.96) 72%,
-    rgba(28, 17, 11, 0.94) 100%
+    rgba(22, 16, 13, 0.74) 0%,
+    rgba(13, 9, 8, 0.86) 72%,
+    rgba(24, 15, 10, 0.80) 100%
   );
-  border: 1px solid rgba(226, 178, 86, 0.50);
+  border: none;
   box-shadow:
-    0 12px 34px rgba(0, 0, 0, 0.72),
-    inset 0 0 0 3px rgba(15, 10, 8, 0.92),
-    inset 0 0 0 4px rgba(212, 162, 74, 0.22),
-    inset 0 -22px 38px rgba(196, 120, 34, 0.11);
+    0 10px 30px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 227, 158, 0.07);
   backdrop-filter: blur(8px);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .imperial-library-card:hover {
-  border-color: rgba(246, 204, 110, 0.75);
   box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.78),
-    0 0 26px rgba(226, 168, 66, 0.14),
-    inset 0 0 0 3px rgba(15, 10, 8, 0.92),
-    inset 0 0 0 4px rgba(235, 188, 92, 0.36),
-    inset 0 -24px 40px rgba(212, 134, 40, 0.16);
+    0 14px 38px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 232, 168, 0.12);
 }
 
-/* Subtle Imperial Silk Brocade Lattice Background for Sidebar */
+/* Subtle Imperial Silk Brocade Lattice Background for Sidebar — Borderless Edge */
 .sidebar-imperial-bg {
   background-color: #0b0807;
   background-image:
-    radial-gradient(ellipse 90% 35% at 50% 0%, rgba(218, 158, 56, 0.14), transparent 72%),
-    radial-gradient(ellipse 80% 25% at 50% 100%, rgba(182, 42, 26, 0.14), transparent 75%),
-    url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d9a84e' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M28 4L52 28L28 52L4 28Z'/%3E%3Cpath d='M28 14L42 28L28 42L14 28Z'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3C/g%3E%3C/svg%3E");
-  box-shadow:
-    inset -1px 0 0 rgba(226, 176, 84, 0.34),
-    inset -4px 0 0 rgba(14, 9, 8, 0.92),
-    inset -5px 0 0 rgba(212, 162, 74, 0.14),
-    6px 0 32px rgba(0, 0, 0, 0.65);
+    radial-gradient(ellipse 90% 35% at 50% 0%, rgba(218, 158, 56, 0.12), transparent 72%),
+    radial-gradient(ellipse 80% 25% at 50% 100%, rgba(182, 42, 26, 0.12), transparent 75%),
+    url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d9a84e' stroke-opacity='0.05' stroke-width='1'%3E%3Cpath d='M28 4L52 28L28 52L4 28Z'/%3E%3Cpath d='M28 14L42 28L28 42L14 28Z'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  box-shadow: 6px 0 32px rgba(0, 0, 0, 0.65);
 }
 
 /* Imperial Sculpted Search Bar */

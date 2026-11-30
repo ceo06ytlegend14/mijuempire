@@ -1,12 +1,9 @@
 import React from 'react';
 import { ArrowRight } from './PhosphorIcons';
-import { CardCornerOrnaments } from './ImperialIcons';
 
 export default function PromoCard({ onExploreMore }) {
   return (
-    <section className="imperial-card relative rounded-[14px] overflow-hidden min-h-[214px] flex flex-col justify-between p-5 sm:p-6 group">
-      <CardCornerOrnaments />
-
+    <section className="imperial-card relative rounded-[16px] overflow-hidden min-h-[210px] flex flex-col justify-between p-5 sm:p-6 group">
       <img
         src="/assets/promo-dragon.jpg"
         alt="Golden Imperial Dragon"

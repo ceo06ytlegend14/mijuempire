@@ -15,7 +15,6 @@ import {
   FieryOrbIcon,
   GoldLockIcon,
   GoldCalendarIcon,
-  CardCornerOrnaments,
 } from './ImperialIcons';
 import { ALL_BADGES, RARITY_STYLES } from '../data/badgesData';
 import EmberParticles from './EmberParticles';
@@ -350,7 +349,6 @@ export default function BadgeDetailView({
 
           {/* RIGHT COLUMN: IMPERIAL DOSSIER CARD */}
           <aside className="imperial-library-card relative w-full lg:w-[445px] xl:w-[475px] shrink-0 rounded-[16px] px-5 sm:px-6 py-5">
-            <CardCornerOrnaments />
 
             <div className="relative z-10">
               <div className="flex items-start justify-between gap-2">
@@ -505,12 +503,11 @@ export default function BadgeDetailView({
         </div>
 
         {/* BOTTOM DUAL CARDS: Related Badges + Achievement Preview */}
-        <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           {/* Related Badges */}
-          <section className="imperial-library-card rounded-[14px] px-4 sm:px-5 py-3.5">
-            <CardCornerOrnaments />
+          <section className="imperial-library-card rounded-[16px] px-3.5 sm:px-4 py-3.5">
             <div className="relative z-10">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <h3 className="font-serif-display text-[18px] font-semibold text-[#f8e6c2]">
                   Related Badges
                 </h3>
@@ -522,7 +519,7 @@ export default function BadgeDetailView({
                 </button>
               </div>
 
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1">
                 {relatedBadges.map((rel) => (
                   <BadgeTile
                     key={rel.id}
@@ -538,8 +535,7 @@ export default function BadgeDetailView({
           </section>
 
           {/* Achievement Preview */}
-          <section className="imperial-library-card relative rounded-[14px] overflow-hidden px-5 py-3.5 flex flex-col justify-between min-h-[146px]">
-            <CardCornerOrnaments />
+          <section className="imperial-library-card relative rounded-[16px] overflow-hidden px-5 py-3.5 flex flex-col justify-between min-h-[146px]">
 
             <img
               src="/assets/detail-achievement-bg.jpg"

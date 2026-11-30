@@ -8,7 +8,6 @@ import {
 } from './PhosphorIcons';
 import {
   CategoryIcon,
-  CardCornerOrnaments,
   OrnamentalFlourish,
 } from './ImperialIcons';
 import {
@@ -191,7 +190,6 @@ export default function BadgeLibraryView({
       <div className="relative z-10 px-4 sm:px-6 lg:px-7 pb-8 pt-1 max-w-[1440px] w-full mx-auto flex-1 flex flex-col">
         {pageSections.length === 0 ? (
           <div className="imperial-library-card rounded-2xl p-12 text-center my-4">
-            <CardCornerOrnaments />
             <Sparkle size={36} weight="duotone" className="mx-auto text-[#e6ba60]" />
             <h3 className="mt-3 font-serif-display text-[22px] text-[#fff2d6]">
               No Badges Found in This Filter
@@ -207,20 +205,18 @@ export default function BadgeLibraryView({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
             {pageSections.map((section) => (
               <section
                 key={section.id}
-                className="imperial-library-card rounded-[14px] px-4 sm:px-5 pt-3.5 pb-4 flex flex-col justify-between transition-all duration-300"
+                className="imperial-library-card rounded-[16px] px-3 sm:px-4 pt-3 pb-3.5 flex flex-col justify-between transition-all duration-300"
               >
-                <CardCornerOrnaments />
-
-                <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#d4a44c]/20">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 flex items-center justify-center shrink-0">
-                      <CategoryIcon type={section.icon || section.iconType} className="w-6 h-6" />
+                <div className="relative z-10 flex items-center justify-between gap-2 pb-1.5 mb-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-6 h-6 flex items-center justify-center shrink-0">
+                      <CategoryIcon type={section.icon || section.iconType} className="w-5 h-5" />
                     </div>
-                    <h3 className="font-serif-display text-[17.5px] sm:text-[18.5px] font-semibold text-[#f9e6c0] tracking-[0.01em] truncate">
+                    <h3 className="font-serif-display text-[17px] sm:text-[18px] font-semibold text-[#f9e6c0] tracking-[0.01em] truncate">
                       {section.title}
                     </h3>
                     {section.countLabel && (
@@ -245,8 +241,8 @@ export default function BadgeLibraryView({
                   </button>
                 </div>
 
-                {/* 5-Column Full-Fit Badge Row — Zero Hover Box, Rarity-Level Aura FX */}
-                <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-2 gap-y-3.5 items-start">
+                {/* 5-Column Full-Fit Badge Row — Borderless, Zero Hover Box, Rarity-Level Aura FX */}
+                <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-1 gap-y-3 items-start">
                   {section.badges.map((badge) => (
                     <BadgeTile
                       key={badge.id}
@@ -263,8 +259,7 @@ export default function BadgeLibraryView({
             ))}
 
             {/* 6th Grid Card: "More Badges, Greater Glory" */}
-            <section className="imperial-library-card relative rounded-[14px] overflow-hidden min-h-[214px] flex flex-col justify-between p-5 sm:p-6 group">
-              <CardCornerOrnaments />
+            <section className="imperial-library-card relative rounded-[16px] overflow-hidden min-h-[210px] flex flex-col justify-between p-5 sm:p-6 group">
 
               <img
                 src="/assets/library-promo.jpg"

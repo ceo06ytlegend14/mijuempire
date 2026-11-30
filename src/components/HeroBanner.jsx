@@ -1,11 +1,12 @@
 import React from 'react';
-import { Crown, Trophy, Star, ArrowRight } from './PhosphorIcons';
+import { Crown, Trophy, Star, ArrowRight, Sword } from './PhosphorIcons';
 import { ImperialAvatarCrown } from './ImperialIcons';
 import { USER_PROFILE } from '../data/badgesData';
 import EmberParticles from './EmberParticles';
 
 export default function HeroBanner({
   onExploreBadges,
+  onPlayArena,
   topBar,
   profile,
   showEmbers = true,
@@ -104,7 +105,7 @@ export default function HeroBanner({
             </div>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
             <button
               onClick={onExploreBadges}
               className="btn-gold-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-[13.5px] font-bold tracking-[0.02em] cursor-pointer"
@@ -112,6 +113,16 @@ export default function HeroBanner({
               <span>Explore Badges</span>
               <ArrowRight size={16} weight="bold" />
             </button>
+
+            {onPlayArena && (
+              <button
+                onClick={onPlayArena}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-[13.5px] font-bold tracking-[0.02em] bg-gradient-to-b from-[#b91c1c] via-[#921313] to-[#630a0a] text-[#fff6df] hover:brightness-115 shadow-[0_6px_22px_rgba(185,28,28,0.45),inset_0_1px_0_rgba(255,214,140,0.45)] transition-all hover:-translate-y-0.5 cursor-pointer"
+              >
+                <Sword size={16} weight="fill" className="text-[#ffd86b]" />
+                <span>Play Dragon Trials</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
