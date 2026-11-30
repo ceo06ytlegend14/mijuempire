@@ -67,14 +67,15 @@ export default function App() {
   const [claimedQuests, setClaimedQuests] = useState(
     saved?.claimedQuests || []
   );
-  const [prefs, setPrefs] = useState(
-    saved?.prefs || {
-      publicShowcase: true,
-      unlockAlerts: true,
-      emberEffects: true,
-      badgeArtMode: 'svg',
-    }
-  );
+  const [prefs, setPrefs] = useState(() => ({
+    publicShowcase: true,
+    unlockAlerts: true,
+    emberEffects: true,
+    ...(saved?.prefs || {}),
+    badgeArtMode: saved?.prefs?.badgeArtModeUserSet
+      ? saved.prefs.badgeArtMode
+      : 'raster',
+  }));
   const [notifications, setNotifications] = useState(NOTIFICATIONS);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -104,7 +105,7 @@ export default function App() {
 
   const equippedBadge =
     ALL_BADGES.find((b) => b.id === equippedBadgeId) || ALL_BADGES[0];
-  const badgeArtMode = prefs.badgeArtMode || 'svg';
+  const badgeArtMode = prefs.badgeArtMode || 'raster';
 
   const handleOpenBadgeDetail = (badge) => {
     if (!badge) return;
@@ -179,7 +180,11 @@ export default function App() {
   };
 
   const handleSetArtMode = (mode) => {
-    setPrefs((prev) => ({ ...prev, badgeArtMode: mode }));
+    setPrefs((prev) => ({
+      ...prev,
+      badgeArtMode: mode,
+      badgeArtModeUserSet: true,
+    }));
     showToast(
       mode === 'svg'
         ? 'Switched to Custom MMORPG Vector SVGs!'

@@ -551,7 +551,7 @@ export function SettingsView({ prefs, onTogglePref, onSetArtMode }) {
           <button
             onClick={() => onSetArtMode('svg')}
             className={`px-3 py-1.5 rounded-md text-[12px] font-semibold transition-all cursor-pointer ${
-              (prefs.badgeArtMode || 'svg') === 'svg'
+              (prefs.badgeArtMode || 'raster') === 'svg'
                 ? 'bg-gradient-to-b from-[#f3cf78] to-[#b5731a] text-[#1a0d05]'
                 : 'text-[#c7b497] hover:text-white'
             }`}
@@ -561,7 +561,7 @@ export function SettingsView({ prefs, onTogglePref, onSetArtMode }) {
           <button
             onClick={() => onSetArtMode('raster')}
             className={`px-3 py-1.5 rounded-md text-[12px] font-semibold transition-all cursor-pointer ${
-              prefs.badgeArtMode === 'raster'
+              (prefs.badgeArtMode || 'raster') === 'raster'
                 ? 'bg-gradient-to-b from-[#f3cf78] to-[#b5731a] text-[#1a0d05]'
                 : 'text-[#c7b497] hover:text-white'
             }`}

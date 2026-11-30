@@ -8,7 +8,7 @@ import { CollectibleBadgeSVG, HeroPedestalBadgeSVG } from './ImperialBadgeSVGs';
  */
 export default function BadgeArtwork({
   badge,
-  mode = 'svg',
+  mode = 'raster',
   hero = false,
   className = 'w-full h-full',
 }) {
