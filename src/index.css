@@ -298,23 +298,304 @@
     inset 0 0 12px rgba(255, 244, 198, 0.7);
 }
 
-/* Badge hover & glow effects */
+/* ============================================================
+   AAA IMPERIAL RELIC BADGE TILE — ZERO BOX BG, AGGRESSIVE HOVER,
+   RARITY-LEVEL VOLUMETRIC LIGHT, SHOCKWAVE & FLOATING EMBERS
+   ============================================================ */
+@keyframes relicIdleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes relicAuraPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: var(--fx-idle-op, 0.42);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: calc(var(--fx-idle-op, 0.42) + 0.22);
+  }
+}
+
+@keyframes relicRaysSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes relicRaysSpinRev {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+@keyframes relicShockwave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.45);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes relicSparkBurst {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 14px) scale(0.35);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx, 0px), -48px) scale(1.15);
+  }
+}
+
+@keyframes relicFlareSweep {
+  0%, 100% {
+    transform: translate(-50%, -50%) scaleX(0.75);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(-50%, -50%) scaleX(1.22);
+    opacity: 1;
+  }
+}
+
 .badge-tile {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  transition: z-index 0s;
 }
 
 .badge-tile:hover {
-  transform: translateY(-4px) scale(1.06);
+  z-index: 30;
 }
 
-.badge-tile img,
+/* The floating emblem itself — aggressive springy surge on hover */
+.badge-tile .badge-stage-motion {
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.28s ease;
+  will-change: transform, filter;
+}
+
+.badge-tile.badge-idle-float .badge-stage-motion {
+  animation: relicIdleFloat 3.8s ease-in-out infinite;
+}
+
+.badge-tile:hover .badge-stage-motion {
+  animation: none;
+  transform: translateY(-9px) scale(1.22);
+}
+
+.badge-tile:active .badge-stage-motion {
+  transform: translateY(-3px) scale(1.12);
+  transition-duration: 0.1s;
+}
+
+/* Intense rarity-colored rim & volumetric drop-shadow flare on hover */
+.badge-tile .badge-art img,
 .badge-tile .badge-art svg {
-  transition: filter 0.25s ease, transform 0.25s ease;
+  transition: filter 0.28s ease;
 }
 
-.badge-tile:hover img,
+.badge-tile:hover .badge-art img,
 .badge-tile:hover .badge-art svg {
-  filter: drop-shadow(0 0 14px var(--badge-glow, rgba(245, 195, 88, 0.65))) brightness(1.08);
+  filter:
+    drop-shadow(0 0 14px var(--fx-glow, rgba(245, 195, 88, 0.85)))
+    drop-shadow(0 0 28px var(--fx-outer, rgba(245, 145, 42, 0.45)))
+    drop-shadow(0 14px 18px rgba(0, 0, 0, 0.92))
+    brightness(1.16)
+    contrast(1.06);
+}
+
+/* Rarity ambient core light behind badge (always breathing softly, explodes on hover) */
+.badge-fx-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 112%;
+  height: 112%;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.92);
+  opacity: var(--fx-idle-op, 0.35);
+  background: radial-gradient(
+    circle,
+    var(--fx-core, #fff4cc) 0%,
+    var(--fx-glow, rgba(255, 200, 72, 0.85)) 28%,
+    var(--fx-outer, rgba(224, 110, 22, 0.4)) 55%,
+    transparent 74%
+  );
+  filter: blur(14px);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    filter 0.32s ease;
+  animation: relicAuraPulse 4.2s ease-in-out infinite;
+}
+
+.badge-tile:hover .badge-fx-core {
+  animation: none;
+  opacity: var(--fx-hover-op, 1);
+  transform: translate(-50%, -50%) scale(1.36);
+  filter: blur(18px);
+}
+
+/* Primary rotating divine god-rays behind badge */
+.badge-fx-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 175%;
+  height: 175%;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--fx-ray, rgba(255, 214, 102, 0.55)) 0deg 8deg,
+    transparent 8deg 24deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 12%, rgba(0,0,0,0.65) 40%, rgba(0,0,0,0) 68%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,1) 12%, rgba(0,0,0,0.65) 40%, rgba(0,0,0,0) 68%);
+  filter: blur(1.5px);
+  mix-blend-mode: screen;
+  animation: relicRaysSpin 11s linear infinite;
+  transition: opacity 0.3s ease, transform 0.35s ease;
+}
+
+.badge-tile.badge-tier-high .badge-fx-rays {
+  opacity: 0.32;
+}
+
+.badge-tile:hover .badge-fx-rays {
+  opacity: 0.98;
+  animation-duration: 5.5s;
+}
+
+/* Secondary counter-rotating god-rays for Epic / Legendary / Mythic */
+.badge-fx-rays-alt {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 162%;
+  height: 162%;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 14deg,
+    var(--fx-ray-alt, rgba(255, 110, 36, 0.45)) 0deg 5deg,
+    transparent 5deg 22deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 8%, rgba(0,0,0,0.5) 42%, rgba(0,0,0,0) 66%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 8%, rgba(0,0,0,0.5) 42%, rgba(0,0,0,0) 66%);
+  filter: blur(2px);
+  mix-blend-mode: screen;
+  animation: relicRaysSpinRev 9s linear infinite;
+  transition: opacity 0.3s ease;
+}
+
+.badge-tile.badge-tier-mythic .badge-fx-rays-alt {
+  opacity: 0.36;
+}
+
+.badge-tile:hover .badge-fx-rays-alt {
+  opacity: 0.92;
+  animation-duration: 4.5s;
+}
+
+/* Anamorphic horizontal light flare behind badge on hover */
+.badge-fx-flare {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160%;
+  height: 4px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--fx-glow, rgba(255, 200, 72, 0.6)) 24%,
+    var(--fx-core, #fff9d6) 50%,
+    var(--fx-glow, rgba(255, 200, 72, 0.6)) 76%,
+    transparent 100%
+  );
+  filter: blur(2.5px);
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%) scaleX(0.3);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.badge-tile:hover .badge-fx-flare {
+  opacity: 0.95;
+  animation: relicFlareSweep 1.6s ease-in-out infinite;
+}
+
+/* Expanding energy shockwave pulse on hover */
+.badge-fx-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 92%;
+  height: 92%;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  border: 2px solid var(--fx-primary, #ffd55e);
+  box-shadow:
+    0 0 14px var(--fx-glow, rgba(255, 206, 72, 0.9)),
+    inset 0 0 10px var(--fx-glow, rgba(255, 206, 72, 0.6));
+  transform: translate(-50%, -50%) scale(0.45);
+}
+
+.badge-tile:hover .badge-fx-ring {
+  animation: relicShockwave 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.badge-tile:hover .badge-fx-ring-2 {
+  animation: relicShockwave 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+}
+
+/* Rising energy embers behind the badge on hover */
+.badge-fx-spark {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.badge-tile:hover .badge-fx-spark {
+  animation: relicSparkBurst var(--sdur, 1.35s) ease-out infinite;
+  animation-delay: var(--sdelay, 0s);
+}
+
+/* Hover title illumination */
+.badge-tile .badge-title-label {
+  transition: color 0.24s ease, text-shadow 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.badge-tile:hover .badge-title-label {
+  color: var(--fx-text, #fff4d2);
+  text-shadow: 0 0 12px var(--fx-glow, rgba(255, 206, 72, 0.75)), 0 2px 6px rgba(0, 0, 0, 0.95);
+  transform: translateY(-1px);
 }
 
 /* Gentle sovereign levitation for Page 3 colossal pedestal badge */

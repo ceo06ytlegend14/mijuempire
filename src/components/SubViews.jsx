@@ -20,6 +20,7 @@ import {
   RARITY_STYLES,
 } from '../data/badgesData';
 import BadgeArtwork from './BadgeArtwork';
+import BadgeTile from './BadgeTile';
 
 export function ProfileView({
   profile,
@@ -157,18 +158,13 @@ export function ProfileView({
           )
             .slice(0, 6)
             .map((badge) => (
-              <button
+              <BadgeTile
                 key={badge.id}
-                onClick={() => onSelectBadge(badge)}
-                className="badge-tile flex flex-col items-center p-3 rounded-xl bg-[#1a1411]/75 border border-[#d4a44c]/18 hover:border-[#d4a44c]/50 cursor-pointer"
-              >
-                <div className="badge-art w-20 h-20">
-                  <BadgeArtwork badge={badge} mode={badgeArtMode} />
-                </div>
-                <span className="mt-2 text-[11.5px] font-medium text-[#ede0c9] text-center">
-                  {badge.name}
-                </span>
-              </button>
+                badge={badge}
+                onSelect={onSelectBadge}
+                badgeArtMode={badgeArtMode}
+                size="compact"
+              />
             ))}
         </div>
       </div>

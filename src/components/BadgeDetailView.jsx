@@ -19,7 +19,8 @@ import {
 } from './ImperialIcons';
 import { ALL_BADGES, RARITY_STYLES } from '../data/badgesData';
 import EmberParticles from './EmberParticles';
-import BadgeArtwork from './BadgeArtwork';
+import BadgeArtwork, { getRarityFx } from './BadgeArtwork';
+import BadgeTile from './BadgeTile';
 
 const DRAGON_LEGEND_RELATED_IDS = [
   'spc-dragon-rider',
@@ -125,6 +126,7 @@ export default function BadgeDetailView({
       : activeBadge.earnedDate;
 
   const rarityStyle = RARITY_STYLES[activeBadge.rarity] || RARITY_STYLES.Legendary;
+  const rarityFx = getRarityFx(activeBadge.rarity);
 
   const handleStageMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -214,63 +216,78 @@ export default function BadgeDetailView({
               <CaretRight size={20} weight="bold" />
             </button>
 
-            {/* UNIFIED SELF-CONTAINED PEDESTAL + CLEAN BADGE + IMPRESSIVE DIVINE EFFECTS */}
+            {/* UNIFIED SELF-CONTAINED PEDESTAL + CLEAN BADGE + RARITY-LEVEL DIVINE EFFECTS */}
             <div className="relative flex flex-col items-center justify-center w-full max-w-[460px] px-8 sm:px-4 select-none">
-              {/* Multi-Layer Cinematic Divine Energy Behind the Badge Icon (Zero Circles / Zero Fake Crown) */}
+              {/* Multi-Layer Cinematic Divine Energy Behind the Badge Icon — Dynamically Tinted by Badge Rarity Level */}
               <div
                 className="pointer-events-none absolute top-[35%] left-1/2 w-[440px] h-[440px] sm:w-[540px] sm:h-[540px] divine-rays-primary mix-blend-screen"
+                style={{
+                  background: `repeating-conic-gradient(from 0deg, ${rarityFx.rayRgba} 0deg 6deg, ${rarityFx.rayAltRgba} 6deg 14deg, transparent 14deg 24deg)`,
+                }}
                 aria-hidden="true"
               />
               <div
                 className="pointer-events-none absolute top-[35%] left-1/2 w-[390px] h-[390px] sm:w-[470px] sm:h-[470px] divine-rays-secondary mix-blend-screen"
+                style={{
+                  background: `repeating-conic-gradient(from 12deg, ${rarityFx.rayAltRgba} 0deg 4deg, transparent 4deg 18deg, ${rarityFx.rayRgba} 18deg 21deg, transparent 21deg 36deg)`,
+                }}
                 aria-hidden="true"
               />
               <div
                 className="pointer-events-none absolute top-[35%] left-1/2 w-[310px] h-[310px] sm:w-[370px] sm:h-[370px] divine-aura-core"
+                style={{
+                  background: `radial-gradient(circle, ${rarityFx.core}99 0%, ${rarityFx.glowRgba} 26%, ${rarityFx.outerRgba} 52%, transparent 76%)`,
+                }}
                 aria-hidden="true"
               />
               <div
                 className="pointer-events-none absolute top-[35%] left-1/2 w-[300px] sm:w-[370px] h-[5px] divine-flare-beam mix-blend-screen"
+                style={{
+                  background: `linear-gradient(90deg, transparent 0%, ${rarityFx.outerRgba} 22%, ${rarityFx.core} 50%, ${rarityFx.outerRgba} 78%, transparent 100%)`,
+                }}
                 aria-hidden="true"
               />
               <div
-                className="pointer-events-none absolute top-[35%] left-1/2 w-[240px] sm:w-[300px] h-[240px] sm:h-[300px] -translate-x-1/2 -translate-y-1/2 blur-3xl opacity-55"
+                className="pointer-events-none absolute top-[35%] left-1/2 w-[240px] sm:w-[300px] h-[240px] sm:h-[300px] -translate-x-1/2 -translate-y-1/2 blur-3xl opacity-60"
                 style={{
-                  background: `radial-gradient(circle, ${rarityStyle.glow} 0%, transparent 72%)`,
+                  background: `radial-gradient(circle, ${rarityFx.glowRgba} 0%, transparent 72%)`,
                 }}
                 aria-hidden="true"
               />
 
-              {/* Rising Golden & Crimson Celestial Sparks Behind the Icon */}
+              {/* Rising Rarity-Colored Celestial Sparks Behind the Icon */}
               <div
                 className="pointer-events-none absolute top-[12%] left-1/2 -translate-x-1/2 w-[280px] sm:w-[340px] h-[260px] z-10 overflow-visible"
                 aria-hidden="true"
               >
                 {[
-                  { left: '16%', top: '68%', size: 5, dur: '3.1s', delay: '0s', color: '#ffe596' },
-                  { left: '28%', top: '76%', size: 4, dur: '3.7s', delay: '0.8s', color: '#ff9d3b' },
-                  { left: '42%', top: '62%', size: 6, dur: '2.9s', delay: '1.4s', color: '#fff3c4' },
-                  { left: '58%', top: '74%', size: 4, dur: '3.5s', delay: '0.4s', color: '#ff7b2e' },
-                  { left: '72%', top: '66%', size: 5, dur: '3.2s', delay: '1.9s', color: '#ffe596' },
-                  { left: '84%', top: '72%', size: 4, dur: '3.9s', delay: '1.1s', color: '#ffd166' },
-                  { left: '22%', top: '48%', size: 3.5, dur: '2.7s', delay: '2.1s', color: '#fff7d6' },
-                  { left: '78%', top: '52%', size: 3.5, dur: '3.0s', delay: '0.6s', color: '#ffa940' },
-                ].map((s, idx) => (
-                  <span
-                    key={idx}
-                    className="divine-spark absolute rounded-full"
-                    style={{
-                      left: s.left,
-                      top: s.top,
-                      width: `${s.size}px`,
-                      height: `${s.size}px`,
-                      background: s.color,
-                      boxShadow: `0 0 ${s.size * 3}px ${s.color}`,
-                      '--spark-dur': s.dur,
-                      '--spark-delay': s.delay,
-                    }}
-                  />
-                ))}
+                  { left: '16%', top: '68%', size: 5, dur: '3.1s', delay: '0s', alt: false },
+                  { left: '28%', top: '76%', size: 4, dur: '3.7s', delay: '0.8s', alt: true },
+                  { left: '42%', top: '62%', size: 6, dur: '2.9s', delay: '1.4s', alt: false },
+                  { left: '58%', top: '74%', size: 4, dur: '3.5s', delay: '0.4s', alt: true },
+                  { left: '72%', top: '66%', size: 5, dur: '3.2s', delay: '1.9s', alt: false },
+                  { left: '84%', top: '72%', size: 4, dur: '3.9s', delay: '1.1s', alt: true },
+                  { left: '22%', top: '48%', size: 3.5, dur: '2.7s', delay: '2.1s', alt: false },
+                  { left: '78%', top: '52%', size: 3.5, dur: '3.0s', delay: '0.6s', alt: true },
+                ].map((s, idx) => {
+                  const col = s.alt ? rarityFx.primary : rarityFx.sparkColor;
+                  return (
+                    <span
+                      key={idx}
+                      className="divine-spark absolute rounded-full"
+                      style={{
+                        left: s.left,
+                        top: s.top,
+                        width: `${s.size}px`,
+                        height: `${s.size}px`,
+                        background: col,
+                        boxShadow: `0 0 ${s.size * 3}px ${col}`,
+                        '--spark-dur': s.dur,
+                        '--spark-delay': s.delay,
+                      }}
+                    />
+                  );
+                })}
               </div>
 
               {/* Clean, Bold, Unobstructed Badge Icon with Interactive 3D Tilt & Levitation */}
@@ -280,7 +297,12 @@ export default function BadgeDetailView({
                   transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
                 }}
               >
-                <div className="hero-badge-float w-full h-full flex items-center justify-center overflow-visible drop-shadow-[0_0_28px_rgba(255,196,74,0.55)]">
+                <div
+                  className="hero-badge-float w-full h-full flex items-center justify-center overflow-visible"
+                  style={{
+                    filter: `drop-shadow(0 0 28px ${rarityFx.glowRgba})`,
+                  }}
+                >
                   <BadgeArtwork
                     badge={activeBadge}
                     mode={badgeArtMode}
@@ -501,32 +523,16 @@ export default function BadgeDetailView({
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                {relatedBadges.map((rel) => {
-                  const glowColor = (RARITY_STYLES[rel.rarity] || RARITY_STYLES.Rare).glow;
-                  return (
-                    <button
-                      key={rel.id}
-                      onClick={() => onSelectBadge(rel)}
-                      style={{ '--badge-glow': glowColor }}
-                      className="badge-tile group flex flex-col items-center text-center px-1 py-1.5 rounded-xl cursor-pointer"
-                    >
-                      <div className="relative w-[70px] h-[70px] sm:w-[76px] sm:h-[76px] flex items-center justify-center overflow-visible">
-                        <div
-                          className="pointer-events-none absolute -inset-1 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 blur-lg scale-90 group-hover:scale-110"
-                          style={{
-                            background: `radial-gradient(circle, ${glowColor} 0%, transparent 70%)`,
-                          }}
-                        />
-                        <div className="badge-art relative z-10 w-full h-full flex items-center justify-center">
-                          <BadgeArtwork badge={rel} mode={badgeArtMode} />
-                        </div>
-                      </div>
-                      <span className="mt-1.5 text-[11px] leading-tight font-medium text-[#e4d5be] group-hover:text-[#fff5d8] line-clamp-2">
-                        {rel.name}
-                      </span>
-                    </button>
-                  );
-                })}
+                {relatedBadges.map((rel) => (
+                  <BadgeTile
+                    key={rel.id}
+                    badge={rel}
+                    onSelect={onSelectBadge}
+                    progressPct={badgeProgress[rel.id] ?? 100}
+                    badgeArtMode={badgeArtMode}
+                    size="sm"
+                  />
+                ))}
               </div>
             </div>
           </section>

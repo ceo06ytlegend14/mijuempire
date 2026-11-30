@@ -4,9 +4,7 @@ import {
   CaretLeft,
   ArrowLeft,
   ArrowRight,
-  Check,
   Sparkle,
-  LockSimple,
 } from './PhosphorIcons';
 import {
   CategoryIcon,
@@ -17,10 +15,9 @@ import {
   LIBRARY_PAGE2_CATEGORIES,
   BADGE_CATEGORIES,
   USER_PROFILE,
-  RARITY_STYLES,
 } from '../data/badgesData';
 import EmberParticles from './EmberParticles';
-import BadgeArtwork from './BadgeArtwork';
+import BadgeTile from './BadgeTile';
 
 const FILTER_PILLS = [
   { id: 'all', label: 'All' },
@@ -248,71 +245,19 @@ export default function BadgeLibraryView({
                   </button>
                 </div>
 
-                {/* 5-Column Unclipped Badge Row */}
+                {/* 5-Column Full-Fit Badge Row — Zero Hover Box, Rarity-Level Aura FX */}
                 <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-2 gap-y-3.5 items-start">
-                  {section.badges.map((badge) => {
-                    const isEquipped = equippedBadgeId === badge.id;
-                    const pct = badgeProgress[badge.id] ?? 100;
-                    const isLocked = pct < 100;
-                    const glowColor = (RARITY_STYLES[badge.rarity] || RARITY_STYLES.Rare).glow;
-
-                    return (
-                      <button
-                        key={badge.id}
-                        onClick={() => onSelectBadge(badge)}
-                        style={{ '--badge-glow': glowColor }}
-                        className="badge-tile group relative flex flex-col items-center text-center focus:outline-none cursor-pointer px-1 py-1 rounded-xl"
-                        title={`${badge.name} — ${badge.rarity} (+${badge.xp ?? 250} XP)${isLocked ? ` • ${pct}% Complete` : ''}`}
-                      >
-                        {isEquipped && !isLocked && (
-                          <span
-                            className="absolute top-0 right-0.5 z-20 w-5 h-5 rounded-full bg-gradient-to-b from-[#ffe494] to-[#c78624] text-[#1a0d05] flex items-center justify-center shadow-[0_0_8px_rgba(246,198,84,0.85)]"
-                            title="Currently Equipped"
-                          >
-                            <Check size={12} weight="bold" />
-                          </span>
-                        )}
-
-                        {isLocked && (
-                          <span
-                            className="absolute top-0 right-0.5 z-20 w-5 h-5 rounded-full bg-[#1a120f]/95 border border-[#e5b85c]/60 text-[#f3cb72] flex items-center justify-center shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
-                            title={`In Progress — ${pct}%`}
-                          >
-                            <LockSimple size={11} weight="fill" />
-                          </span>
-                        )}
-
-                        <div className="relative w-[78px] h-[78px] sm:w-[86px] sm:h-[86px] flex items-center justify-center overflow-visible">
-                          <div
-                            className="pointer-events-none absolute -inset-1 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 blur-lg scale-90 group-hover:scale-110"
-                            style={{
-                              background: `radial-gradient(circle, ${glowColor} 0%, transparent 70%)`,
-                            }}
-                          />
-                          <div className="badge-art relative z-10 w-full h-full flex items-center justify-center">
-                            <BadgeArtwork badge={badge} mode={badgeArtMode} locked={isLocked} />
-                          </div>
-                        </div>
-
-                        <span className={`mt-1.5 text-[11px] sm:text-[11.5px] leading-[1.24] font-medium transition-colors line-clamp-2 max-w-[94px] ${
-                          isLocked
-                            ? 'text-[#a89882] group-hover:text-[#f2dca8]'
-                            : 'text-[#e4d5be] group-hover:text-[#fff5d8]'
-                        }`}>
-                          {badge.name}
-                        </span>
-
-                        {isLocked && (
-                          <div className="mt-1 w-14 h-[4px] rounded-full bg-[#241b16] border border-[#d4a44c]/30 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#b87118] to-[#ffd878]"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
+                  {section.badges.map((badge) => (
+                    <BadgeTile
+                      key={badge.id}
+                      badge={badge}
+                      onSelect={onSelectBadge}
+                      isEquipped={equippedBadgeId === badge.id}
+                      progressPct={badgeProgress[badge.id] ?? 100}
+                      badgeArtMode={badgeArtMode}
+                      size="md"
+                    />
+                  ))}
                 </div>
               </section>
             ))}
