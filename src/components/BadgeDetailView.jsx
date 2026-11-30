@@ -501,22 +501,32 @@ export default function BadgeDetailView({
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                {relatedBadges.map((rel) => (
-                  <button
-                    key={rel.id}
-                    onClick={() => onSelectBadge(rel)}
-                    className="badge-tile group flex flex-col items-center text-center px-1 py-1.5 rounded-xl hover:bg-[#d4a44c]/[0.1] cursor-pointer"
-                  >
-                    <div className="relative w-[70px] h-[70px] sm:w-[76px] sm:h-[76px] flex items-center justify-center overflow-visible">
-                      <div className="badge-art w-full h-full flex items-center justify-center">
-                        <BadgeArtwork badge={rel} mode={badgeArtMode} />
+                {relatedBadges.map((rel) => {
+                  const glowColor = (RARITY_STYLES[rel.rarity] || RARITY_STYLES.Rare).glow;
+                  return (
+                    <button
+                      key={rel.id}
+                      onClick={() => onSelectBadge(rel)}
+                      style={{ '--badge-glow': glowColor }}
+                      className="badge-tile group flex flex-col items-center text-center px-1 py-1.5 rounded-xl cursor-pointer"
+                    >
+                      <div className="relative w-[70px] h-[70px] sm:w-[76px] sm:h-[76px] flex items-center justify-center overflow-visible">
+                        <div
+                          className="pointer-events-none absolute -inset-1 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 blur-lg scale-90 group-hover:scale-110"
+                          style={{
+                            background: `radial-gradient(circle, ${glowColor} 0%, transparent 70%)`,
+                          }}
+                        />
+                        <div className="badge-art relative z-10 w-full h-full flex items-center justify-center">
+                          <BadgeArtwork badge={rel} mode={badgeArtMode} />
+                        </div>
                       </div>
-                    </div>
-                    <span className="mt-1.5 text-[11px] leading-tight font-medium text-[#e4d5be] group-hover:text-[#fff5d8] line-clamp-2">
-                      {rel.name}
-                    </span>
-                  </button>
-                ))}
+                      <span className="mt-1.5 text-[11px] leading-tight font-medium text-[#e4d5be] group-hover:text-[#fff5d8] line-clamp-2">
+                        {rel.name}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </section>

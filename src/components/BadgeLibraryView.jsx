@@ -17,6 +17,7 @@ import {
   LIBRARY_PAGE2_CATEGORIES,
   BADGE_CATEGORIES,
   USER_PROFILE,
+  RARITY_STYLES,
 } from '../data/badgesData';
 import EmberParticles from './EmberParticles';
 import BadgeArtwork from './BadgeArtwork';
@@ -253,12 +254,14 @@ export default function BadgeLibraryView({
                     const isEquipped = equippedBadgeId === badge.id;
                     const pct = badgeProgress[badge.id] ?? 100;
                     const isLocked = pct < 100;
+                    const glowColor = (RARITY_STYLES[badge.rarity] || RARITY_STYLES.Rare).glow;
 
                     return (
                       <button
                         key={badge.id}
                         onClick={() => onSelectBadge(badge)}
-                        className="badge-tile group relative flex flex-col items-center text-center focus:outline-none cursor-pointer px-1 py-1 rounded-xl hover:bg-[#d4a44c]/[0.08]"
+                        style={{ '--badge-glow': glowColor }}
+                        className="badge-tile group relative flex flex-col items-center text-center focus:outline-none cursor-pointer px-1 py-1 rounded-xl"
                         title={`${badge.name} — ${badge.rarity} (+${badge.xp ?? 250} XP)${isLocked ? ` • ${pct}% Complete` : ''}`}
                       >
                         {isEquipped && !isLocked && (
@@ -281,10 +284,9 @@ export default function BadgeLibraryView({
 
                         <div className="relative w-[78px] h-[78px] sm:w-[86px] sm:h-[86px] flex items-center justify-center overflow-visible">
                           <div
-                            className="pointer-events-none absolute inset-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-md"
+                            className="pointer-events-none absolute -inset-1 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 blur-lg scale-90 group-hover:scale-110"
                             style={{
-                              background:
-                                'radial-gradient(circle, rgba(242,190,74,0.44) 0%, transparent 72%)',
+                              background: `radial-gradient(circle, ${glowColor} 0%, transparent 70%)`,
                             }}
                           />
                           <div className="badge-art relative z-10 w-full h-full flex items-center justify-center">

@@ -314,7 +314,7 @@
 
 .badge-tile:hover img,
 .badge-tile:hover .badge-art svg {
-  filter: drop-shadow(0 0 12px rgba(245, 195, 88, 0.65)) brightness(1.08);
+  filter: drop-shadow(0 0 14px var(--badge-glow, rgba(245, 195, 88, 0.65))) brightness(1.08);
 }
 
 /* Gentle sovereign levitation for Page 3 colossal pedestal badge */
