@@ -2,12 +2,12 @@ import React from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Share2,
+  CaretLeft as ChevronLeft,
+  CaretRight as ChevronRight,
+  ShareNetwork as Share2,
   Clock,
   Check,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { ALL_BADGES } from '../data/badgesData';
 import {
   CardCornerOrnaments,
@@ -21,6 +21,7 @@ import {
   GoldLockIcon,
   GoldCalendarIcon,
 } from './ImperialIcons';
+import { BadgeEmblem } from './ImperialBadgeArt';
 
 function getBadgeDetails(badge, userLevel) {
   if (badge.id === 'leg-dragon') {
@@ -260,10 +261,9 @@ export default function BadgeDetailView({
                 <div className="relative w-[290px] h-[290px] sm:w-[345px] sm:h-[345px] flex items-center justify-center">
                   <div className="absolute inset-4 rounded-full p-[7px] avatar-gold-ring">
                     <div className="relative w-full h-full rounded-full bg-gradient-to-b from-[#3d140c]/95 via-[#180a08]/95 to-[#2f1109]/95 flex items-center justify-center p-8 shadow-[inset_0_0_46px_rgba(255,134,36,0.52)]">
-                      <img
-                        src={activeBadge.image}
-                        alt={activeBadge.name}
-                        className="relative z-10 w-full h-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)]"
+                      <BadgeEmblem
+                        badge={activeBadge}
+                        className="relative z-10 w-full h-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)]"
                       />
                     </div>
                   </div>
@@ -475,10 +475,9 @@ export default function BadgeDetailView({
                 className="badge-tile group flex flex-col items-center text-center py-0.5 cursor-pointer focus:outline-none"
               >
                 <div className="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px] flex items-center justify-center">
-                  <img
-                    src={rb.image}
-                    alt={rb.name}
-                    className="w-full h-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.82)]"
+                  <BadgeEmblem
+                    badge={rb}
+                    className="w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.82)]"
                   />
                 </div>
                 <span className="mt-1 text-[11px] leading-[1.2] font-medium text-[#e4d8c4] group-hover:text-[#fff3d2]">
@@ -530,16 +529,9 @@ export default function BadgeDetailView({
           <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 my-auto">
             <div className="flex items-center gap-3.5">
               <div className="relative w-[82px] h-[82px] shrink-0 rounded-full p-[2px] bg-gradient-to-b from-[#ffebaa]/80 via-[#d88e2e]/50 to-[#702612]/60 shadow-[0_0_24px_rgba(244,162,48,0.55)] overflow-hidden flex items-center justify-center">
-                <img
-                  src={
-                    isDragonHero
-                      ? '/assets/dragon-achievement-circle.png'
-                      : activeBadge.image
-                  }
-                  alt={activeBadge.name}
-                  className={`w-full h-full ${
-                    isDragonHero ? 'object-cover rounded-full' : 'object-contain p-1.5'
-                  }`}
+                <BadgeEmblem
+                  badge={activeBadge}
+                  className="w-full h-full p-1"
                 />
               </div>
 

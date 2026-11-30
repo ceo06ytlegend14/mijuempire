@@ -1,17 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Search,
+  MagnifyingGlass as Search,
   Bell,
-  ChevronDown,
+  CaretDown as ChevronDown,
   Check,
-  Sparkles,
+  Sparkle as Sparkles,
   User,
-  Settings,
+  GearSix as Settings,
   Shield,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { ALL_BADGES, USER_PROFILE, RARITY_STYLES } from '../data/badgesData';
 import { ImperialMenuIcon, CardCornerOrnaments } from './ImperialIcons';
+import { BadgeEmblem } from './ImperialBadgeArt';
 
 export default function TopBar({
   searchQuery,
@@ -152,10 +153,9 @@ export default function TopBar({
                       }}
                       className="w-full flex items-center gap-3 px-4 py-2 hover:bg-[#d4a44c]/14 text-left transition-colors cursor-pointer"
                     >
-                      <img
-                        src={badge.image}
-                        alt={badge.name}
-                        className="w-9 h-9 object-contain shrink-0 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
+                      <BadgeEmblem
+                        badge={badge}
+                        className="w-9 h-9 shrink-0 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="text-[13.5px] font-semibold text-[#fff5e2] truncate">

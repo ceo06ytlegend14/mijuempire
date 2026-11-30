@@ -4,16 +4,16 @@ import {
   Crown,
   Flame,
   Shield,
-  Sparkles,
-  CheckCircle2,
-  Lock,
+  Sparkle as Sparkles,
+  CheckCircle as CheckCircle2,
+  LockSimple as Lock,
   Users,
-  MessageSquare,
+  ChatCircle as MessageSquare,
   Heart,
-  Sliders,
+  SlidersHorizontal as Sliders,
   Bell,
   Eye,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import {
   BADGE_CATEGORIES,
   ALL_BADGES,
@@ -26,6 +26,7 @@ import {
   CategoryHeaderIcon,
   VerifiedCheckIcon,
 } from './ImperialIcons';
+import { BadgeEmblem } from './ImperialBadgeArt';
 
 export function BadgesExplorerView({
   initialCategory = 'all',
@@ -139,10 +140,9 @@ export function BadgesExplorerView({
             </div>
 
             <div className="relative my-2 w-20 h-20 flex items-center justify-center">
-              <img
-                src={badge.image}
-                alt={badge.name}
-                className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
+              <BadgeEmblem
+                badge={badge}
+                className="w-full h-full drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
               />
             </div>
 
@@ -286,7 +286,7 @@ export function ProfileView({
               <div className="flex justify-between items-center pt-1">
                 <span className="text-[#a5947a]">Equipped Emblem</span>
                 <span className="inline-flex items-center gap-1.5 text-[#ffe191] font-semibold">
-                  <img src={equippedBadge.image} alt="" className="w-5 h-5 object-contain" />
+                  <BadgeEmblem badge={equippedBadge} className="w-5 h-5 shrink-0" />
                   {equippedBadge.name}
                 </span>
               </div>
@@ -318,7 +318,7 @@ export function ProfileView({
                 onClick={() => onSelectBadge(b)}
                 className="rounded-xl bg-[#130e0c]/90 hover:bg-[#1e1511] border border-[#d4a44c]/25 hover:border-[#f0c56c]/60 p-4 flex flex-col items-center text-center transition-all cursor-pointer"
               >
-                <img src={b.image} alt={b.name} className="w-16 h-16 object-contain" />
+                <BadgeEmblem badge={b} className="w-16 h-16" />
                 <div className="mt-2 text-[13px] font-semibold text-[#fff3dc]">{b.name}</div>
                 <div className="text-[11px] text-[#b4a38a]">{b.rarity}</div>
               </button>
@@ -474,11 +474,7 @@ export function AchievementsView({
                   onClick={() => onSelectBadge(m.badge)}
                   className="shrink-0 cursor-pointer hover:scale-105 transition-transform"
                 >
-                  <img
-                    src={m.badge.image}
-                    alt={m.badge.name}
-                    className="w-16 h-16 object-contain"
-                  />
+                  <BadgeEmblem badge={m.badge} className="w-16 h-16" />
                 </button>
               )}
               <div className="flex-1 min-w-0">

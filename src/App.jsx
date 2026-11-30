@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkle } from '@phosphor-icons/react';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import HeroBanner from './components/HeroBanner';

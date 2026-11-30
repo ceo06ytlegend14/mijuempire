@@ -1,7 +1,16 @@
 import React, { useEffect } from 'react';
-import { X, Sparkles, CheckCircle2, Lock, Award, Calendar, ShieldCheck } from 'lucide-react';
+import {
+  X,
+  Sparkle as Sparkles,
+  CheckCircle as CheckCircle2,
+  LockSimple as Lock,
+  Medal as Award,
+  CalendarBlank as Calendar,
+  ShieldCheck,
+} from '@phosphor-icons/react';
 import { RARITY_STYLES } from '../data/badgesData';
 import { CardCornerOrnaments } from './ImperialIcons';
+import { BadgeEmblem } from './ImperialBadgeArt';
 
 export default function BadgeModal({ badge, onClose, isEquipped, onToggleEquip }) {
   useEffect(() => {
@@ -66,10 +75,9 @@ export default function BadgeModal({ badge, onClose, isEquipped, onToggleEquip }
               background: `radial-gradient(circle, ${rarityStyle.glow} 0%, transparent 72%)`,
             }}
           />
-          <img
-            src={badge.image}
-            alt={badge.name}
-            className="relative z-10 w-28 h-28 object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.85)]"
+          <BadgeEmblem
+            badge={badge}
+            className="relative z-10 w-28 h-28 drop-shadow-[0_10px_22px_rgba(0,0,0,0.85)]"
           />
         </div>
 

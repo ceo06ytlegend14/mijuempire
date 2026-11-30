@@ -1,14 +1,14 @@
 import React from 'react';
 import {
-  Home,
+  House as Home,
   User,
   Trophy,
   Star,
   Crown,
   Users,
-  Settings,
+  GearSix as Settings,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import {
   PagodaIcon,
   CrownIcon,

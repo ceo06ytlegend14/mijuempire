@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@phosphor-icons/react';
 import {
   ImperialAvatarCrown,
   TrophyGoldIcon,
@@ -8,6 +8,7 @@ import {
   VerifiedCheckIcon,
 } from './ImperialIcons';
 import { USER_PROFILE } from '../data/badgesData';
+import { BadgeEmblem } from './ImperialBadgeArt';
 
 export default function HeroBanner({
   topBarSlot,
@@ -113,11 +114,7 @@ export default function HeroBanner({
                   title={`Equipped Emblem: ${equippedBadge.name}`}
                   className="inline-flex items-center gap-1.5 ml-0.5 px-2.5 py-0.5 rounded-full bg-[#1a120d]/90 border border-[#e6ba60]/55 text-[11px] font-medium text-[#f7d88a] shadow-[0_0_14px_rgba(230,186,96,0.25)]"
                 >
-                  <img
-                    src={equippedBadge.image}
-                    alt=""
-                    className="w-4 h-4 object-contain"
-                  />
+                  <BadgeEmblem badge={equippedBadge} className="w-4 h-4 shrink-0" />
                   {equippedBadge.name}
                 </span>
               )}

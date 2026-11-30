@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
-  ChevronLeft,
-  LayoutGrid,
-  CheckCircle2,
-  Lock,
-} from 'lucide-react';
+  CaretLeft as ChevronLeft,
+  SquaresFour as LayoutGrid,
+  CheckCircle as CheckCircle2,
+  LockSimple as Lock,
+} from '@phosphor-icons/react';
 import {
   BADGE_CATEGORIES,
   LIBRARY_PAGE2_CATEGORIES,
@@ -24,6 +24,7 @@ import {
   DiamondGoldIcon,
   OrnamentalFlourish,
 } from './ImperialIcons';
+import { BadgeEmblem } from './ImperialBadgeArt';
 
 const FILTER_TABS = [
   { id: 'all', label: 'All', icon: 'grid' },
@@ -157,11 +158,9 @@ function LibraryCategoryCard({
                 {showGlow && badge.radiance === 'purple' && (
                   <span className="pointer-events-none absolute -inset-2 rounded-full badge-radiance-purple" />
                 )}
-                <img
-                  src={badge.image}
-                  alt={badge.name}
-                  loading="lazy"
-                  className="relative z-10 w-full h-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.82)]"
+                <BadgeEmblem
+                  badge={badge}
+                  className="relative z-10 w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.82)]"
                 />
               </div>
 
@@ -469,11 +468,9 @@ export default function BadgeLibraryView({
                     )}
                   </div>
                   <div className="relative my-2 w-20 h-20 flex items-center justify-center">
-                    <img
-                      src={badge.image}
-                      alt={badge.name}
-                      loading="lazy"
-                      className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
+                    <BadgeEmblem
+                      badge={badge}
+                      className="w-full h-full drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
                     />
                   </div>
                   <h4 className="text-[13px] font-semibold text-[#fff4df] group-hover:text-[#ffe39b]">

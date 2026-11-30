@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@phosphor-icons/react';
 import { CategoryHeaderIcon, CardCornerOrnaments } from './ImperialIcons';
+import { BadgeEmblem } from './ImperialBadgeArt';
 
 export default function BadgeCardSection({
   category,
@@ -123,11 +124,9 @@ export default function BadgeCardSection({
                   />
                 )}
 
-                <img
-                  src={badge.image}
-                  alt={badge.name}
-                  loading="lazy"
-                  className="relative z-10 w-full h-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.75)]"
+                <BadgeEmblem
+                  badge={badge}
+                  className="relative z-10 w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.75)]"
                 />
               </div>
 
