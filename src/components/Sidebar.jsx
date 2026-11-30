@@ -1,12 +1,12 @@
 import React from 'react';
 import {
-  House as Home,
-  User,
+  House,
+  UserCircle,
   Trophy,
   Star,
   Crown,
-  Users,
-  GearSix as Settings,
+  UsersThree,
+  GearSix,
   X,
 } from '@phosphor-icons/react';
 import {
@@ -18,13 +18,13 @@ import {
 import { USER_PROFILE } from '../data/badgesData';
 
 const NAV_ITEMS = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'home', label: 'Home', icon: House },
+  { id: 'profile', label: 'Profile', icon: UserCircle },
   { id: 'badges', label: 'Badges', icon: Trophy },
   { id: 'achievements', label: 'Achievements', icon: Star },
   { id: 'rankings', label: 'Rankings', icon: Crown },
-  { id: 'community', label: 'Community', icon: Users },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'community', label: 'Community', icon: UsersThree },
+  { id: 'settings', label: 'Settings', icon: GearSix },
 ];
 
 export default function Sidebar({
@@ -45,7 +45,7 @@ export default function Sidebar({
         isCompact ? 'w-[78px]' : 'w-[214px]'
       }`}
     >
-      {/* Top & Bottom gilded Chinese corner filigree brackets along sidebar frame */}
+      {/* Top gilded Chinese corner filigree brackets */}
       <svg
         className="pointer-events-none absolute top-1.5 left-1.5 w-6 h-6 text-[#e4b65c]/45"
         viewBox="0 0 28 28"
@@ -77,7 +77,7 @@ export default function Sidebar({
             className="lg:hidden absolute top-3 right-3 p-1.5 rounded-lg text-[#e0c48e] hover:text-white hover:bg-white/10"
             aria-label="Close navigation"
           >
-            <X className="w-4 h-4" />
+            <X size={16} weight="bold" />
           </button>
         )}
 
@@ -90,7 +90,7 @@ export default function Sidebar({
         >
           <PagodaIcon
             className={`${
-              isCompact ? 'w-11 h-9' : 'w-14 h-11'
+              isCompact ? 'w-11 h-10' : 'w-14 h-12'
             } drop-shadow-[0_0_14px_rgba(240,190,82,0.55)] transition-transform duration-300 group-hover:scale-105`}
           />
           {!isCompact && (
@@ -103,13 +103,13 @@ export default function Sidebar({
               <span className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#bfa782]">
                 Badge System
               </span>
-              <OrnamentalFlourish className="w-36 h-3 mt-2.5 opacity-80" />
+              <OrnamentalFlourish className="w-36 h-4 mt-2 opacity-80" />
             </>
           )}
         </button>
       </div>
 
-      {/* Navigation Links */}
+      {/* Navigation Links (Phosphor Duotone Icons) */}
       <nav
         className={`relative z-10 flex flex-col gap-1 mt-1 ${isCompact ? 'px-2' : 'px-0'}`}
         aria-label="Main navigation"
@@ -135,7 +135,6 @@ export default function Sidebar({
                   : 'text-[#c5b59d] hover:text-[#fff2d6] hover:bg-[#d4a44c]/[0.08]'
               }`}
             >
-              {/* Left glowing imperial gold bar */}
               {isActive && (
                 <span
                   className="absolute left-0 top-1 bottom-1 w-[4px] rounded-r-full bg-gradient-to-b from-[#fff5c8] via-[#efb94e] to-[#b06d18] shadow-[0_0_16px_rgba(248,194,80,0.95)]"
@@ -144,18 +143,18 @@ export default function Sidebar({
               )}
 
               <Icon
-                className={`w-[18px] h-[18px] shrink-0 transition-all ${
+                size={20}
+                weight={isActive ? 'fill' : 'duotone'}
+                className={`shrink-0 transition-all ${
                   isActive
                     ? 'text-[#f8cf70] drop-shadow-[0_0_10px_rgba(248,207,112,0.75)] scale-105'
-                    : 'text-[#a89270] group-hover:text-[#ecc168]'
+                    : 'text-[#b69c74] group-hover:text-[#ecc168]'
                 }`}
-                strokeWidth={isActive ? 2.2 : 1.85}
               />
 
               {!isCompact && (
                 <>
                   <span className="tracking-[0.015em] flex-1">{label}</span>
-                  {/* Twin luminous gold diamond sparks on active item (matching Page 2 & 3!) */}
                   {isActive && (
                     <span className="flex items-center gap-1 pr-1" aria-hidden="true">
                       <svg className="w-3 h-3 text-[#ffe7a3] drop-shadow-[0_0_6px_#ffd66b]" viewBox="0 0 16 16" fill="currentColor">
@@ -193,7 +192,6 @@ export default function Sidebar({
             />
           </div>
 
-          {/* Bottom "Your Empire Journey" Ornate Double-Gold Card */}
           <div className="relative z-10 px-3 pb-4">
             <div
               onClick={() => {
@@ -213,7 +211,6 @@ export default function Sidebar({
                 Lv. {user.level}
               </p>
 
-              {/* Golden Progress Bar */}
               <div className="mt-2.5 h-[7px] w-full rounded-full bg-[#241b16] border border-[#d4a44c]/30 overflow-hidden p-[1px]">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#b87b24] via-[#f1c462] to-[#fff0b3] shadow-[0_0_10px_rgba(245,196,86,0.8)] transition-all duration-700"
@@ -228,7 +225,6 @@ export default function Sidebar({
           </div>
         </div>
       ) : (
-        /* Compact Desktop Rail Footer Level Medallion */
         <div className="relative z-10 mt-auto px-2 pb-4">
           <button
             onClick={() => onSelectTab('profile')}
@@ -247,12 +243,10 @@ export default function Sidebar({
 
   return (
     <>
-      {/* Desktop persistent imperial sidebar */}
       <div className="hidden lg:flex shrink-0 sticky top-0 h-screen">
         {renderSidebar(collapsed)}
       </div>
 
-      {/* Mobile slide-over imperial drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div

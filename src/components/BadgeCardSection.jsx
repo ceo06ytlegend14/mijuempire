@@ -1,153 +1,91 @@
 import React from 'react';
-import { ArrowRight } from '@phosphor-icons/react';
-import { CategoryHeaderIcon, CardCornerOrnaments } from './ImperialIcons';
-import { BadgeEmblem } from './ImperialBadgeArt';
+import { CaretRight, Check } from '@phosphor-icons/react';
+import { CategoryIcon, CardCornerOrnaments } from './ImperialIcons';
+import BadgeArtwork from './BadgeArtwork';
 
 export default function BadgeCardSection({
   category,
   onSelectBadge,
   onViewAll,
-  large = false,
-  highlightQuery = '',
-  showGlow = true,
+  equippedBadgeId,
+  badgeArtMode = 'svg',
 }) {
-  const query = highlightQuery.trim().toLowerCase();
+  const isFiveCol = category.badges.length === 5;
+  const gridColsClass = isFiveCol
+    ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'
+    : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-6';
 
   return (
-    <div className="imperial-card h-full rounded-2xl px-4 sm:px-5 pt-4 pb-4 flex flex-col justify-between overflow-hidden">
+    <section className="imperial-card rounded-[14px] px-4 sm:px-5 pt-4 pb-5 flex flex-col justify-between transition-all duration-300">
       <CardCornerOrnaments />
 
-      {/* Subtle warm bottom rim glow inside cards (brightest under Generation / Rank pinnacle emblems) */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
-        style={{
-          background: large
-            ? 'radial-gradient(ellipse 60% 85% at 84% 100%, rgba(242,158,48,0.34), transparent 68%), radial-gradient(ellipse 50% 60% at 18% 100%, rgba(196,120,34,0.16), transparent 65%)'
-            : 'radial-gradient(ellipse 65% 75% at 78% 100%, rgba(218,136,42,0.18), transparent 68%)',
-        }}
-      />
-
-      {/* Header Row */}
-      <div className="relative z-10 flex items-start justify-between gap-2 mb-3">
+      {/* Section Header */}
+      <div className="relative z-10 flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-[#d4a44c]/18">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="shrink-0 flex items-center justify-center">
-            <CategoryHeaderIcon
-              type={category.icon}
-              className={large ? 'w-9 h-8' : 'w-7 h-7'}
-            />
+          <div className="w-7 h-7 flex items-center justify-center shrink-0">
+            <CategoryIcon type={category.iconType} className="w-6 h-6" />
           </div>
-          <div className="min-w-0 leading-tight">
-            <h3
-              className={`font-semibold text-[#fff5e2] tracking-tight truncate ${
-                large ? 'text-[16px] sm:text-[17px]' : 'text-[14.5px] sm:text-[15.5px]'
-              }`}
-            >
-              {category.title}
-            </h3>
-            <p className="text-[11px] sm:text-[11.5px] text-[#b4a38a] truncate mt-0.5">
-              {category.subtitle}
-            </p>
-          </div>
+          <h3 className="font-serif-display text-[17.5px] sm:text-[18.5px] font-semibold text-[#f8e6c2] tracking-[0.01em] truncate">
+            {category.title}
+          </h3>
         </div>
 
         <button
-          onClick={() => onViewAll(category.id)}
-          className="shrink-0 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#d6c2a2] hover:text-[#ffe49e] transition-colors pt-1 cursor-pointer group"
+          onClick={() => onViewAll(category)}
+          className="group inline-flex items-center gap-0.5 text-[12px] font-medium text-[#b8a58a] hover:text-[#f2cb72] transition-colors shrink-0 cursor-pointer"
         >
           <span>View All</span>
-          <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+          <CaretRight
+            size={14}
+            weight="bold"
+            className="transition-transform group-hover:translate-x-0.5"
+          />
         </button>
       </div>
 
-      {/* Badges Row */}
+      {/* Badge Grid — Generous unclipped containers for full Vector SVGs */}
       <div
-        className={`relative z-10 grid items-end gap-1.5 sm:gap-2 ${
-          category.badges.length === 6
-            ? 'grid-cols-3 sm:grid-cols-6'
-            : 'grid-cols-3 sm:grid-cols-5'
-        }`}
+        className={`relative z-10 grid ${gridColsClass} gap-x-2.5 gap-y-4 items-start`}
       >
         {category.badges.map((badge) => {
-          const isMatch =
-            query &&
-            (badge.name.toLowerCase().includes(query) ||
-              badge.rarity.toLowerCase().includes(query));
-          const isDimmed = query && !isMatch;
-
+          const isEquipped = equippedBadgeId === badge.id;
           return (
             <button
               key={badge.id}
-              onClick={() =>
-                onSelectBadge({
-                  ...badge,
-                  categoryId: category.id,
-                  categoryTitle: category.title,
-                })
-              }
-              className={`badge-tile group relative flex flex-col items-center text-center focus:outline-none cursor-pointer py-1 rounded-xl ${
-                isDimmed ? 'opacity-30' : 'opacity-100'
-              } ${
-                isMatch
-                  ? 'ring-1 ring-[#f2c665]/80 bg-[#f2c665]/10 shadow-[0_0_18px_rgba(242,198,101,0.3)]'
-                  : ''
-              }`}
+              onClick={() => onSelectBadge(badge)}
+              className="badge-tile group relative flex flex-col items-center text-center focus:outline-none cursor-pointer px-1 py-1.5 rounded-xl hover:bg-[#d4a44c]/[0.08]"
+              title={`${badge.name} — ${badge.rarity}`}
             >
-              {/* Emblem Container */}
-              <div
-                className={`relative flex items-center justify-center ${
-                  large
-                    ? badge.featured
-                      ? 'w-[82px] h-[82px] sm:w-[96px] sm:h-[96px]'
-                      : 'w-[72px] h-[72px] sm:w-[84px] sm:h-[84px]'
-                    : badge.featured
-                    ? 'w-[66px] h-[66px] sm:w-[74px] sm:h-[74px]'
-                    : 'w-[60px] h-[60px] sm:w-[68px] sm:h-[68px]'
-                }`}
-              >
-                {/* Ambient aura for special/pinnacle badges */}
-                {showGlow && badge.radiance === 'fire' && (
-                  <span
-                    className="pointer-events-none absolute -inset-2.5 rounded-full badge-radiance-fire animate-pulse-glow"
-                    aria-hidden="true"
-                  />
-                )}
-                {showGlow && badge.radiance === 'gold' && (
-                  <span
-                    className="pointer-events-none absolute -inset-2.5 rounded-full badge-radiance-gold animate-pulse-glow"
-                    aria-hidden="true"
-                  />
-                )}
-                {showGlow && badge.radiance === 'purple' && (
-                  <span
-                    className="pointer-events-none absolute -inset-2 rounded-full badge-radiance-purple"
-                    aria-hidden="true"
-                  />
-                )}
+              {isEquipped && (
+                <span
+                  className="absolute top-0.5 right-0.5 z-20 w-5 h-5 rounded-full bg-gradient-to-b from-[#ffe494] to-[#c78624] text-[#1a0d05] flex items-center justify-center shadow-[0_0_8px_rgba(246,198,84,0.85)]"
+                  title="Currently Equipped"
+                >
+                  <Check size={12} weight="bold" />
+                </span>
+              )}
 
-                <BadgeEmblem
-                  badge={badge}
-                  className="relative z-10 w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.75)]"
+              {/* Unclipped Badge Artwork Container */}
+              <div className="relative w-[78px] h-[78px] sm:w-[86px] sm:h-[86px] flex items-center justify-center overflow-visible">
+                <div
+                  className="pointer-events-none absolute inset-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-md"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(242,190,74,0.42) 0%, transparent 72%)',
+                  }}
                 />
+                <div className="badge-art relative z-10 w-full h-full flex items-center justify-center">
+                  <BadgeArtwork badge={badge} mode={badgeArtMode} />
+                </div>
               </div>
 
-              {/* Badge Label */}
-              <span
-                className={`mt-1.5 text-[11px] sm:text-[11.5px] leading-[1.22] font-medium tracking-[0.01em] transition-colors ${
-                  badge.featured
-                    ? 'text-[#fff4d8] group-hover:text-[#ffe394]'
-                    : 'text-[#e3d7c4] group-hover:text-[#fff3d4]'
-                }`}
-              >
-                {badge.shortLabel.map((line, idx) => (
-                  <span key={idx} className="block">
-                    {line}
-                  </span>
-                ))}
+              <span className="mt-1.5 text-[11px] sm:text-[11.5px] leading-[1.25] font-medium text-[#e0d0b8] group-hover:text-[#fff3d2] transition-colors line-clamp-2 max-w-[94px]">
+                {badge.name}
               </span>
             </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

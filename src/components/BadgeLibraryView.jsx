@@ -1,298 +1,187 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
+  CaretRight,
+  CaretLeft,
+  ArrowLeft,
   ArrowRight,
-  CaretLeft as ChevronLeft,
-  SquaresFour as LayoutGrid,
-  CheckCircle as CheckCircle2,
-  LockSimple as Lock,
+  Check,
+  Sparkle,
 } from '@phosphor-icons/react';
 import {
-  BADGE_CATEGORIES,
-  LIBRARY_PAGE2_CATEGORIES,
-  ALL_BADGES,
-  RARITY_STYLES,
-} from '../data/badgesData';
-import {
-  CategoryHeaderIcon,
+  CategoryIcon,
   CardCornerOrnaments,
-  DragonMiniIcon,
-  CrownIcon,
-  TrophyGoldIcon,
-  BoltGoldIcon,
-  UsersGoldIcon,
-  StarGoldIcon,
-  DiamondGoldIcon,
   OrnamentalFlourish,
 } from './ImperialIcons';
-import { BadgeEmblem } from './ImperialBadgeArt';
+import {
+  LIBRARY_PAGE2_CATEGORIES,
+  BADGE_CATEGORIES,
+  USER_PROFILE,
+} from '../data/badgesData';
+import EmberParticles from './EmberParticles';
+import BadgeArtwork from './BadgeArtwork';
 
-const FILTER_TABS = [
-  { id: 'all', label: 'All', icon: 'grid' },
-  { id: 'generation', label: 'Generations', icon: 'dragon' },
-  { id: 'rank', label: 'Ranks', icon: 'crown' },
-  { id: 'achievement', label: 'Achievements', icon: 'trophy' },
-  { id: 'activity', label: 'Activity', icon: 'bolt' },
-  { id: 'social', label: 'Social', icon: 'users' },
-  { id: 'special', label: 'Special', icon: 'star' },
-  { id: 'legendary', label: 'Legendary', icon: 'diamond' },
+const FILTER_PILLS = [
+  { id: 'all', label: 'All' },
+  { id: 'legendary', label: 'Legendary' },
+  { id: 'seasonal', label: 'Seasonal' },
+  { id: 'event', label: 'Event' },
+  { id: 'exclusive', label: 'Exclusive' },
+  { id: 'rare', label: 'Rare' },
+  { id: 'common', label: 'Common' },
+  { id: 'special', label: 'Special' },
 ];
 
-function FilterPillIcon({ icon, active }) {
-  if (icon === 'grid') {
-    return (
-      <LayoutGrid
-        className={`w-3.5 h-3.5 ${active ? 'text-[#1c1208]' : 'text-[#e8bd62]'}`}
-      />
-    );
-  }
-  const cls = 'w-4 h-4 shrink-0';
-  switch (icon) {
-    case 'dragon':
-      return <DragonMiniIcon className={cls} />;
-    case 'crown':
-      return <CrownIcon className={cls} />;
-    case 'trophy':
-      return <TrophyGoldIcon className={cls} />;
-    case 'bolt':
-      return <BoltGoldIcon className="w-3.5 h-4 shrink-0" />;
-    case 'users':
-      return <UsersGoldIcon className={cls} />;
-    case 'star':
-      return <StarGoldIcon className={cls} />;
-    case 'diamond':
-      return <DiamondGoldIcon className={cls} />;
-    default:
-      return null;
-  }
-}
-
-function LibraryCategoryCard({
-  category,
-  onSelectBadge,
-  onInspectCategory,
-  highlightQuery = '',
-  showGlow = true,
-}) {
-  const query = highlightQuery.trim().toLowerCase();
-  const countText =
-    category.countLabel || `${category.badges.length} / ${category.badges.length}`;
-
-  return (
-    <div className="imperial-library-card h-full rounded-2xl px-4 sm:px-5 pt-4 pb-4 flex flex-col justify-between overflow-hidden">
-      <CardCornerOrnaments />
-
-      {/* Warm bottom ambient reflection */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
-        style={{
-          background:
-            'radial-gradient(ellipse 65% 80% at 50% 100%, rgba(236,156,52,0.22), transparent 72%)',
-        }}
-      />
-
-      {/* Card Header */}
-      <div className="relative z-10 flex items-start justify-between gap-2 mb-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="shrink-0 flex items-center justify-center drop-shadow-[0_0_10px_rgba(240,185,84,0.35)]">
-            <CategoryHeaderIcon type={category.icon} className="w-8 h-8" />
-          </div>
-          <div className="min-w-0 leading-tight">
-            <h3 className="text-[16px] sm:text-[17px] font-semibold text-[#fff5e2] tracking-tight truncate">
-              {category.title}
-            </h3>
-            <p className="text-[11.5px] text-[#b4a38a] truncate mt-0.5">
-              {category.subtitle}
-            </p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => onInspectCategory?.(category.id)}
-          className="shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#e6d6bc] hover:text-[#ffe49e] transition-colors pt-1 cursor-pointer group tabular-nums"
-        >
-          <span>{countText}</span>
-          <ArrowRight className="w-3.5 h-3.5 text-[#e4ba62] transition-transform group-hover:translate-x-0.5" />
-        </button>
-      </div>
-
-      {/* 5 Badges Row */}
-      <div
-        className={`relative z-10 grid items-end gap-1.5 sm:gap-2 ${
-          category.badges.length === 6
-            ? 'grid-cols-3 sm:grid-cols-6'
-            : 'grid-cols-3 sm:grid-cols-5'
-        }`}
-      >
-        {category.badges.map((badge) => {
-          const isMatch =
-            query &&
-            (badge.name.toLowerCase().includes(query) ||
-              badge.rarity.toLowerCase().includes(query));
-          const isDimmed = query && !isMatch;
-
-          return (
-            <button
-              key={badge.id}
-              onClick={() =>
-                onSelectBadge({
-                  ...badge,
-                  categoryId: category.id,
-                  categoryTitle: category.title,
-                })
-              }
-              className={`badge-tile group relative flex flex-col items-center text-center focus:outline-none cursor-pointer py-1 rounded-xl ${
-                isDimmed ? 'opacity-30' : 'opacity-100'
-              } ${
-                isMatch
-                  ? 'ring-1 ring-[#f2c665]/80 bg-[#f2c665]/10 shadow-[0_0_18px_rgba(242,198,101,0.3)]'
-                  : ''
-              }`}
-            >
-              <div className="relative flex items-center justify-center w-[72px] h-[72px] sm:w-[82px] sm:h-[82px]">
-                {showGlow && badge.radiance === 'fire' && (
-                  <span className="pointer-events-none absolute -inset-2 rounded-full badge-radiance-fire animate-pulse-glow" />
-                )}
-                {showGlow && badge.radiance === 'gold' && (
-                  <span className="pointer-events-none absolute -inset-2 rounded-full badge-radiance-gold animate-pulse-glow" />
-                )}
-                {showGlow && badge.radiance === 'purple' && (
-                  <span className="pointer-events-none absolute -inset-2 rounded-full badge-radiance-purple" />
-                )}
-                <BadgeEmblem
-                  badge={badge}
-                  className="relative z-10 w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.82)]"
-                />
-              </div>
-
-              <span className="mt-1.5 text-[11px] sm:text-[11.5px] leading-[1.22] font-medium text-[#e5d9c6] group-hover:text-[#fff3d2] transition-colors">
-                {badge.shortLabel.map((line, i) => (
-                  <span key={i} className="block">
-                    {line}
-                  </span>
-                ))}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export default function BadgeLibraryView({
-  topBarSlot,
-  initialCategory = 'all',
-  initialPage = 2,
-  searchQuery = '',
-  showGlow = true,
+  topBar,
   onSelectBadge,
-  onGoHome,
+  onBackToPage1,
   onOpenPage3,
+  equippedBadgeId,
+  searchQuery = '',
+  showEmbers = true,
+  badgeArtMode = 'svg',
+  profile,
 }) {
-  const [activeFilter, setActiveFilter] = useState(initialCategory);
-  const [page, setPage] = useState(initialPage);
-  const [archiveRarity, setArchiveRarity] = useState('All');
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [currentPage, setCurrentPage] = useState(2);
+  const user = profile || USER_PROFILE;
 
-  const handleSelectFilter = (filterId) => {
-    setActiveFilter(filterId);
-    if (filterId === 'all' && page === 3) {
-      setPage(2);
-    }
-  };
-
-  // Determine which category cards to show when a specific category filter pill is active
-  const getFilteredCategories = () => {
-    if (activeFilter === 'all') return null;
-    const allCats = [...BADGE_CATEGORIES, ...LIBRARY_PAGE2_CATEGORIES];
-    if (activeFilter === 'legendary') {
-      return allCats.filter(
-        (c) => c.id === 'legendary' || c.id === 'rare' || c.id === 'rare-p2'
-      );
-    }
-    return allCats.filter(
-      (c) => c.id === activeFilter || c.filterTag === activeFilter
-    );
-  };
-
-  const filteredCategories = getFilteredCategories();
-
-  // Page 3 unified archive badges
-  const archiveBadges = ALL_BADGES.filter((b) => {
-    const matchRarity = archiveRarity === 'All' || b.rarity === archiveRarity;
+  const pageSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const matchQ =
-      !q ||
-      b.name.toLowerCase().includes(q) ||
-      b.categoryTitle.toLowerCase().includes(q) ||
-      b.rarity.toLowerCase().includes(q);
-    return matchRarity && matchQ;
-  });
+
+    let sourceCategories;
+    if (currentPage === 2) {
+      sourceCategories = LIBRARY_PAGE2_CATEGORIES;
+    } else if (currentPage === 1) {
+      sourceCategories = BADGE_CATEGORIES.slice(0, 5).map((cat) => ({
+        ...cat,
+        collectedCount: cat.badges.length,
+        totalCount: cat.badges.length,
+      }));
+    } else {
+      sourceCategories = [
+        ...BADGE_CATEGORIES.slice(5).map((cat) => ({
+          ...cat,
+          collectedCount: cat.badges.length,
+          totalCount: cat.badges.length,
+        })),
+        ...LIBRARY_PAGE2_CATEGORIES.slice(0, 3),
+      ];
+    }
+
+    return sourceCategories
+      .map((section) => {
+        const matchesFilter =
+          activeFilter === 'all' ||
+          section.filterKey === activeFilter ||
+          section.title.toLowerCase().includes(activeFilter) ||
+          section.badges.some(
+            (b) => b.rarity.toLowerCase() === activeFilter
+          );
+
+        if (!matchesFilter && activeFilter !== 'all') {
+          const matchingBadges = section.badges.filter(
+            (b) =>
+              b.rarity.toLowerCase() === activeFilter ||
+              b.categoryTitle.toLowerCase().includes(activeFilter)
+          );
+          if (matchingBadges.length === 0) return null;
+          return { ...section, badges: matchingBadges };
+        }
+
+        const filteredBadges = q
+          ? section.badges.filter(
+              (b) =>
+                b.name.toLowerCase().includes(q) ||
+                b.rarity.toLowerCase().includes(q) ||
+                section.title.toLowerCase().includes(q)
+            )
+          : section.badges;
+
+        if (q && filteredBadges.length === 0) return null;
+        return { ...section, badges: filteredBadges };
+      })
+      .filter(Boolean);
+  }, [activeFilter, currentPage, searchQuery]);
+
+  const handlePageChange = (page) => {
+    if (page === 1) {
+      onBackToPage1();
+    } else if (page === 3) {
+      onOpenPage3?.();
+    } else {
+      setCurrentPage(page);
+    }
+  };
 
   return (
-    <main className="flex-1 flex flex-col">
-      {/* Seamless Moonlit Palace + Sakura Hero Banner extending behind TopBar */}
+    <div className="relative flex-1 flex flex-col min-w-0">
+      {/* FULL-BLEED MOONLIT PALACE & CHERRY BLOSSOMS HERO */}
       <section className="relative w-full overflow-hidden">
         <div className="absolute inset-0">
           <img
             src="/assets/library-hero.jpg"
-            alt="Moonlit Imperial Palace and Cherry Blossoms"
-            className="w-full h-full object-cover object-[56%_36%] scale-[1.02]"
+            alt="Moonlit Imperial Chinese Palace with Cherry Blossoms"
+            className="w-full h-full object-cover object-[50%_26%]"
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(90deg, rgba(13,9,10,0.88) 0%, rgba(16,10,12,0.58) 32%, rgba(14,9,11,0.12) 56%, rgba(16,10,12,0.55) 82%, rgba(14,9,10,0.86) 100%)',
+                'linear-gradient(180deg, rgba(8,8,12,0.58) 0%, rgba(12,10,12,0.18) 38%, rgba(12,9,8,0.68) 78%, #0c0908 100%)',
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(11,8,8,0.56) 0%, rgba(11,8,8,0.08) 28%, rgba(11,8,7,0.35) 75%, rgba(11,8,7,0.98) 100%)',
+                'radial-gradient(ellipse 68% 58% at 50% 48%, rgba(18,12,10,0.48) 0%, rgba(10,8,8,0.12) 60%, rgba(8,6,6,0.52) 100%)',
             }}
           />
         </div>
 
-        {/* Floating Transparent TopBar */}
-        {topBarSlot && <div className="relative z-30">{topBarSlot}</div>}
+        {showEmbers && <EmberParticles count={14} />}
 
-        {/* Hero Title & Subtitle + Right Quote */}
-        <div className="relative z-10 px-4 sm:px-6 lg:px-7 pt-4 pb-4">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h2 className="font-serif-display text-[36px] sm:text-[44px] font-bold leading-none text-gold-bright drop-shadow-[0_3px_16px_rgba(0,0,0,0.95)] tracking-tight">
-                Badge Library
-              </h2>
-              <p className="mt-1.5 text-[13.5px] sm:text-[14.5px] text-[#e8d9c0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
-                Discover all badges and unlock your legacy
-              </p>
-            </div>
+        {topBar && <div className="relative z-30">{topBar}</div>}
 
-            <div className="flex flex-col items-start md:items-end">
-              <p className="font-serif-display italic font-semibold text-[18px] sm:text-[20px] text-gold-bright drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] tracking-wide">
-                “Collect • Achieve • Conquer”
-              </p>
-              <OrnamentalFlourish className="w-44 h-3.5 mt-0.5 opacity-90" />
-            </div>
+        {/* Centered Title Block */}
+        <div className="relative z-10 px-5 sm:px-8 pt-2 pb-7 text-center flex flex-col items-center">
+          <div className="w-full flex justify-start mb-1">
+            <button
+              onClick={onBackToPage1}
+              className="inline-flex items-center gap-1 text-[12px] font-medium text-[#cbb99d] hover:text-[#f6d27a] transition-colors cursor-pointer"
+            >
+              <CaretLeft size={14} weight="bold" />
+              <span>Page 2 of 3</span>
+            </button>
           </div>
 
-          {/* Horizontal Category Filter Pill Strip */}
-          <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {FILTER_TABS.map((tab) => {
-              const isActive = activeFilter === tab.id;
+          <h2 className="font-serif-display text-[36px] sm:text-[46px] leading-[1.06] font-bold tracking-[0.015em] text-[#fff8e8] drop-shadow-[0_4px_18px_rgba(0,0,0,0.92)]">
+            Badge Library
+          </h2>
+
+          <p className="mt-1.5 text-[15px] sm:text-[17px] font-medium tracking-[0.08em] text-[#f4d799] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+            Collect <span className="mx-1.5 text-[#f0ba52]">•</span> Achieve{' '}
+            <span className="mx-1.5 text-[#f0ba52]">•</span> Conquer
+          </p>
+
+          <OrnamentalFlourish className="w-52 h-5 mt-1 opacity-95" />
+
+          {/* 8 Filter Pills */}
+          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+            {FILTER_PILLS.map((pill) => {
+              const isActive = activeFilter === pill.id;
               return (
                 <button
-                  key={tab.id}
-                  onClick={() => handleSelectFilter(tab.id)}
-                  className={`shrink-0 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[12.5px] font-semibold transition-all duration-200 cursor-pointer ${
+                  key={pill.id}
+                  onClick={() => setActiveFilter(pill.id)}
+                  className={`px-4 py-[6px] rounded-full text-[12.5px] font-semibold tracking-[0.015em] transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? 'btn-gold-cta px-5'
-                      : 'bg-[#140f0d]/85 hover:bg-[#221712]/95 border border-[#d4a44c]/30 hover:border-[#f0c56b]/65 text-[#efe2cb] shadow-[0_4px_14px_rgba(0,0,0,0.45)]'
+                      ? 'bg-gradient-to-b from-[#a81e1e] via-[#881414] to-[#630b0b] text-[#fff6e0] border border-[#efb956] shadow-[0_0_16px_rgba(220,152,48,0.45),inset_0_1px_0_rgba(255,232,168,0.5)]'
+                      : 'bg-[#171210]/85 text-[#d7c6ab] border border-[#d4a44c]/25 hover:border-[#e6ba60]/60 hover:text-[#fff3d6] hover:bg-[#241b16]/90'
                   }`}
                 >
-                  <FilterPillIcon icon={tab.icon} active={isActive} />
-                  <span>{tab.label}</span>
+                  {pill.label}
                 </button>
               );
             })}
@@ -300,238 +189,189 @@ export default function BadgeLibraryView({
         </div>
       </section>
 
-      {/* Main Grid Section */}
-      <div className="px-4 sm:px-6 lg:px-7 pt-2 pb-6 flex-1 flex flex-col justify-between gap-5">
-        {/* Case A: Specific Category Filter Active */}
-        {filteredCategories ? (
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            {filteredCategories.map((cat) => (
-              <LibraryCategoryCard
-                key={cat.id}
-                category={cat}
-                showGlow={showGlow}
-                highlightQuery={searchQuery}
-                onSelectBadge={onSelectBadge}
-                onInspectCategory={() => setActiveFilter('all')}
-              />
-            ))}
-          </div>
-        ) : page === 2 ? (
-          /* Case B: Page 2 — Exact 2-Column × 3-Row Showcase matching screenshot */
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            {LIBRARY_PAGE2_CATEGORIES.map((cat) => (
-              <LibraryCategoryCard
-                key={cat.id}
-                category={cat}
-                showGlow={showGlow}
-                highlightQuery={searchQuery}
-                onSelectBadge={onSelectBadge}
-                onInspectCategory={(id) => {
-                  if (id === 'legendary') setActiveFilter('legendary');
-                  else if (id === 'seasonal') setActiveFilter('special');
-                  else if (id === 'event') setActiveFilter('activity');
-                  else if (id === 'exclusive') setActiveFilter('rank');
-                  else setPage(3);
-                }}
-              />
-            ))}
-
-            {/* Bottom-Right Promo Card: "More Badges, Greater Glory" */}
-            <div className="imperial-library-card h-full rounded-2xl relative overflow-hidden min-h-[212px] p-6 flex flex-col items-center justify-center text-center group">
-              <img
-                src="/assets/library-promo.jpg"
-                alt="Golden Dragon and Imperial Pagodas"
-                className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-              />
-              {/* Scrim preserving right-side golden dragon & bottom pagodas while keeping center text razor-sharp */}
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(16,9,10,0.72) 0%, rgba(18,10,10,0.58) 54%, rgba(16,9,10,0.18) 100%)',
-                }}
-              />
-
-              <CardCornerOrnaments />
-
-              <div className="relative z-10 flex flex-col items-center md:items-start md:self-start md:ml-8 text-center md:text-left">
-                <div className="transform -rotate-[5deg] select-none">
-                  <h3 className="font-calligraphy text-[32px] sm:text-[36px] leading-[1.06] text-gold-bright drop-shadow-[0_4px_16px_rgba(0,0,0,0.98)]">
-                    More Badges,
-                    <br />
-                    Greater Glory
-                  </h3>
-                </div>
-                <p className="mt-2 text-[12.5px] sm:text-[13px] font-medium text-[#f2e4ce] drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)]">
-                  Continue your journey in the Empire
-                </p>
-
-                <button
-                  onClick={() => onGoHome?.()}
-                  className="btn-gold-cta mt-4 inline-flex items-center gap-2 px-5 py-2 rounded-full text-[12.5px] font-bold tracking-wide cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5 stroke-[2.6]" />
-                  <span>Back to Page 1</span>
-                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : page === 1 ? (
-          /* Case C: Page 1 inside Badge Library (7 core categories + jump to Page 2 card) */
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            {BADGE_CATEGORIES.map((cat) => (
-              <LibraryCategoryCard
-                key={cat.id}
-                category={cat}
-                showGlow={showGlow}
-                highlightQuery={searchQuery}
-                onSelectBadge={onSelectBadge}
-                onInspectCategory={(id) => setActiveFilter(id)}
-              />
-            ))}
-            <div className="imperial-library-card h-full rounded-2xl relative overflow-hidden min-h-[200px] p-6 flex flex-col items-center justify-center text-center group">
-              <img
-                src="/assets/promo-dragon.jpg"
-                alt=""
-                className="pointer-events-none absolute inset-0 w-full h-full object-cover object-right-top opacity-85"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#100a09]/92 via-[#120b0a]/55 to-transparent" />
-              <CardCornerOrnaments />
-              <div className="relative z-10">
-                <h3 className="font-calligraphy text-[30px] text-gold-bright">
-                  Explore Elite Vault
-                </h3>
-                <p className="mt-1 text-[12.5px] text-[#e5d5bc]">
-                  View Legendary, Seasonal, Event & Exclusive badges on Page 2
-                </p>
-                <button
-                  onClick={() => setPage(2)}
-                  className="btn-gold-cta mt-4 inline-flex items-center gap-2 px-5 py-2 rounded-full text-[12.5px] font-bold cursor-pointer"
-                >
-                  <span>Continue to Page 2</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+      {/* MAIN 2-COLUMN BADGE LIBRARY GRID */}
+      <div className="relative z-10 px-4 sm:px-6 lg:px-7 pb-8 pt-1 max-w-[1440px] w-full mx-auto flex-1 flex flex-col">
+        {pageSections.length === 0 ? (
+          <div className="imperial-library-card rounded-2xl p-12 text-center my-4">
+            <CardCornerOrnaments />
+            <Sparkle size={36} weight="duotone" className="mx-auto text-[#e6ba60]" />
+            <h3 className="mt-3 font-serif-display text-[22px] text-[#fff2d6]">
+              No Badges Found in This Filter
+            </h3>
+            <p className="mt-1.5 text-[13.5px] text-[#b4a186]">
+              Clear your search or switch back to &ldquo;All&rdquo; to explore the complete Imperial Treasury.
+            </p>
+            <button
+              onClick={() => setActiveFilter('all')}
+              className="mt-4 btn-gold-cta px-5 py-2 rounded-lg text-[13px] font-bold cursor-pointer"
+            >
+              Show All Categories
+            </button>
           </div>
         ) : (
-          /* Case D: Page 3 — Complete Unified 61-Badge Archive with Rarity Filter */
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[13px] text-[#cbb99d]">
-                Full Imperial Vault —{' '}
-                <span className="text-[#ffe49e] font-semibold">
-                  {archiveBadges.length}
-                </span>{' '}
-                of {ALL_BADGES.length} badges across all 12 realms
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {['All', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'].map(
-                  (r) => (
-                    <button
-                      key={r}
-                      onClick={() => setArchiveRarity(r)}
-                      className={`px-3 py-1 rounded-full text-[11.5px] font-medium border transition-all cursor-pointer ${
-                        archiveRarity === r
-                          ? 'bg-[#e6ba60]/20 border-[#f1c76c] text-[#fff4d6]'
-                          : 'bg-[#15100e] border-white/10 text-[#b7a790] hover:border-[#d4a44c]/40'
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            {pageSections.map((section) => (
+              <section
+                key={section.id}
+                className="imperial-library-card rounded-[14px] px-4 sm:px-5 pt-3.5 pb-4 flex flex-col justify-between transition-all duration-300"
+              >
+                <CardCornerOrnaments />
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3.5">
-              {archiveBadges.map((badge) => (
-                <button
-                  key={badge.id}
-                  onClick={() => onSelectBadge(badge)}
-                  className="imperial-card badge-tile rounded-2xl p-4 flex flex-col items-center text-center cursor-pointer group"
-                >
-                  <CardCornerOrnaments />
-                  <div className="w-full flex items-center justify-between mb-1">
-                    <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                        RARITY_STYLES[badge.rarity]?.pill
-                      }`}
-                    >
-                      {badge.rarity}
+                <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#d4a44c]/20">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 flex items-center justify-center shrink-0">
+                      <CategoryIcon type={section.iconType} className="w-6 h-6" />
+                    </div>
+                    <h3 className="font-serif-display text-[17.5px] sm:text-[18.5px] font-semibold text-[#f9e6c0] tracking-[0.01em] truncate">
+                      {section.title}
+                    </h3>
+                    <span className="ml-0.5 text-[12px] font-semibold text-[#d2b88f] tabular-nums">
+                      {section.collectedCount}/{section.totalCount}
                     </span>
-                    {badge.earned ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    ) : (
-                      <Lock className="w-3.5 h-3.5 text-amber-400/80" />
-                    )}
                   </div>
-                  <div className="relative my-2 w-20 h-20 flex items-center justify-center">
-                    <BadgeEmblem
-                      badge={badge}
-                      className="w-full h-full drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
+
+                  <button
+                    onClick={() => {
+                      if (section.badges[0]) onSelectBadge(section.badges[0]);
+                    }}
+                    className="group inline-flex items-center gap-0.5 text-[12px] font-medium text-[#b8a58a] hover:text-[#f2cb72] transition-colors shrink-0 cursor-pointer"
+                  >
+                    <span>View All</span>
+                    <CaretRight
+                      size={14}
+                      weight="bold"
+                      className="transition-transform group-hover:translate-x-0.5"
                     />
-                  </div>
-                  <h4 className="text-[13px] font-semibold text-[#fff4df] group-hover:text-[#ffe39b]">
-                    {badge.name}
-                  </h4>
-                  <p className="mt-0.5 text-[11px] text-[#a5947a]">
-                    +{badge.xp.toLocaleString()} XP
-                  </p>
+                  </button>
+                </div>
+
+                {/* 5-Column Unclipped Badge Row */}
+                <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-2 gap-y-3.5 items-start">
+                  {section.badges.map((badge) => {
+                    const isEquipped = equippedBadgeId === badge.id;
+                    return (
+                      <button
+                        key={badge.id}
+                        onClick={() => onSelectBadge(badge)}
+                        className="badge-tile group relative flex flex-col items-center text-center focus:outline-none cursor-pointer px-1 py-1 rounded-xl hover:bg-[#d4a44c]/[0.08]"
+                        title={`${badge.name} — ${badge.rarity} (+${badge.honor} Honor)`}
+                      >
+                        {isEquipped && (
+                          <span
+                            className="absolute top-0 right-0.5 z-20 w-5 h-5 rounded-full bg-gradient-to-b from-[#ffe494] to-[#c78624] text-[#1a0d05] flex items-center justify-center shadow-[0_0_8px_rgba(246,198,84,0.85)]"
+                            title="Currently Equipped"
+                          >
+                            <Check size={12} weight="bold" />
+                          </span>
+                        )}
+
+                        <div className="relative w-[78px] h-[78px] sm:w-[86px] sm:h-[86px] flex items-center justify-center overflow-visible">
+                          <div
+                            className="pointer-events-none absolute inset-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-md"
+                            style={{
+                              background:
+                                'radial-gradient(circle, rgba(242,190,74,0.44) 0%, transparent 72%)',
+                            }}
+                          />
+                          <div className="badge-art relative z-10 w-full h-full flex items-center justify-center">
+                            <BadgeArtwork badge={badge} mode={badgeArtMode} />
+                          </div>
+                        </div>
+
+                        <span className="mt-1.5 text-[11px] sm:text-[11.5px] leading-[1.24] font-medium text-[#e4d5be] group-hover:text-[#fff5d8] transition-colors line-clamp-2 max-w-[94px]">
+                          {badge.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+
+            {/* 6th Grid Card: "More Badges, Greater Glory" */}
+            <section className="imperial-library-card relative rounded-[14px] overflow-hidden min-h-[214px] flex flex-col justify-between p-5 sm:p-6 group">
+              <CardCornerOrnaments />
+
+              <img
+                src="/assets/library-promo.jpg"
+                alt="Golden Imperial Palace Banners"
+                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]"
+              />
+
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(16,10,8,0.48) 0%, rgba(16,10,8,0.18) 46%, rgba(12,8,6,0.92) 100%)',
+                }}
+              />
+
+              <div className="relative z-10 flex flex-col items-center text-center pt-1">
+                <h3 className="font-calligraphy text-[26px] sm:text-[30px] leading-tight text-gold-bright drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)]">
+                  More Badges, Greater Glory
+                </h3>
+                <p className="mt-1 text-[13px] sm:text-[13.5px] text-[#f2e2c7] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                  Keep exploring to unlock all achievements!
+                </p>
+              </div>
+
+              <div className="relative z-10 flex justify-center pt-5">
+                <button
+                  onClick={onBackToPage1}
+                  className="btn-gold-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-[13.5px] font-bold tracking-[0.02em] cursor-pointer"
+                >
+                  <ArrowLeft size={16} weight="bold" />
+                  <span>Back to Page 1</span>
+                  <ArrowRight size={16} weight="bold" />
                 </button>
-              ))}
-            </div>
+              </div>
+            </section>
           </div>
         )}
 
-        {/* Bottom Centered Pagination Bar (1 | 2 | 3 | →) */}
-        <div className="flex justify-center pt-1 pb-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#130e0c]/92 border border-[#d4a44c]/35 shadow-[0_10px_28px_rgba(0,0,0,0.75)] backdrop-blur-md">
-            {[1, 2, 3].map((num) => {
-              const isCurrent = activeFilter === 'all' && page === num;
+        {/* Bottom Pagination Bar: 1 | 2 | 3 | → */}
+        <div className="mt-6 flex items-center justify-center">
+          <nav
+            aria-label="Badge Library Pagination"
+            className="inline-flex items-center rounded-xl bg-[#140f0d]/95 border border-[#d4a44c]/30 overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.65)]"
+          >
+            {[1, 2, 3].map((page) => {
+              const isCurrent = currentPage === page;
               return (
                 <button
-                  key={num}
-                  onClick={() => {
-                    if (num === 3 && onOpenPage3) {
-                      onOpenPage3();
-                      return;
-                    }
-                    setActiveFilter('all');
-                    setPage(num);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className={`w-8 h-8 rounded-full text-[13px] font-bold transition-all cursor-pointer flex items-center justify-center ${
+                  key={page}
+                  onClick={() => handlePageChange(page)}
+                  className={`min-w-[42px] h-[38px] px-3 text-[13.5px] font-semibold transition-all cursor-pointer border-r border-[#d4a44c]/20 ${
                     isCurrent
-                      ? 'btn-gold-cta scale-105'
-                      : 'text-[#d8c7ac] hover:text-white hover:bg-white/[0.08]'
+                      ? 'bg-gradient-to-b from-[#d8a445]/35 via-[#a66d1d]/35 to-[#6b410d]/35 text-[#ffe6a6] shadow-[inset_0_0_12px_rgba(240,192,82,0.3)]'
+                      : 'text-[#baa78b] hover:text-[#fff3d6] hover:bg-[#d4a44c]/10'
                   }`}
-                  aria-label={`Page ${num}`}
-                  aria-current={isCurrent ? 'page' : undefined}
                 >
-                  {num}
+                  {page}
                 </button>
               );
             })}
             <button
-              onClick={() => {
-                if (page === 2 && onOpenPage3) {
-                  onOpenPage3();
-                  return;
-                }
-                setActiveFilter('all');
-                setPage((prev) => (prev >= 2 ? 1 : prev + 1));
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="w-8 h-8 rounded-full text-[#e4c488] hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
-              aria-label="Next page"
+              onClick={() => onOpenPage3?.()}
+              aria-label="Open Page 3 Badge Showcase"
+              title="Open Page 3: Dragon Legend Showcase"
+              className="min-w-[42px] h-[38px] px-3 text-[#d9bc88] hover:text-[#fff3d6] hover:bg-[#d4a44c]/15 transition-colors flex items-center justify-center cursor-pointer"
             >
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight size={16} weight="bold" />
             </button>
-          </div>
+          </nav>
         </div>
+
+        <footer className="mt-5 pt-4 border-t border-[#d4a44c]/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-[#8d7d67]">
+          <span>
+            Empire of Chinese • Imperial Badge Library (Page 2 of 3)
+          </span>
+          <span>
+            {user.badgesCollected} Badges Unlocked •{' '}
+            {user.honorPoints.toLocaleString()} Honor Points
+          </span>
+        </footer>
       </div>
-    </main>
+    </div>
   );
 }

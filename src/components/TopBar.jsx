@@ -1,18 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  MagnifyingGlass as Search,
+  MagnifyingGlass,
   Bell,
-  CaretDown as ChevronDown,
+  CaretDown,
   Check,
-  Sparkle as Sparkles,
-  User,
-  GearSix as Settings,
-  Shield,
+  Sparkle,
+  UserCircle,
+  GearSix,
+  ShieldCheck,
   X,
 } from '@phosphor-icons/react';
 import { ALL_BADGES, USER_PROFILE, RARITY_STYLES } from '../data/badgesData';
 import { ImperialMenuIcon, CardCornerOrnaments } from './ImperialIcons';
-import { BadgeEmblem } from './ImperialBadgeArt';
+import BadgeArtwork from './BadgeArtwork';
 
 export default function TopBar({
   searchQuery,
@@ -24,6 +24,7 @@ export default function TopBar({
   onToggleSidebar,
   transparent = false,
   profile,
+  badgeArtMode = 'svg',
   searchPlaceholder = 'Search badges, ranks...',
 }) {
   const user = profile || USER_PROFILE;
@@ -66,19 +67,17 @@ export default function TopBar({
     >
       {/* Left: Imperial Seal Hamburger Menu + Ornate Gilded Search Bar */}
       <div className="flex items-center gap-3 flex-1 max-w-[560px]">
-        {/* Imperial Seal Hamburger Medallion Button (works on mobile drawer + desktop sidebar toggle) */}
         <button
           onClick={onToggleSidebar}
           title="Toggle Imperial Menu"
           aria-label="Toggle Imperial Navigation"
           className="imperial-seal-btn relative shrink-0 w-[42px] h-[42px] rounded-xl flex items-center justify-center cursor-pointer group"
         >
-          {/* Corner golden studs */}
           <span className="pointer-events-none absolute top-1 left-1 w-1 h-1 rounded-full bg-[#f4cc72]/80" />
           <span className="pointer-events-none absolute top-1 right-1 w-1 h-1 rounded-full bg-[#f4cc72]/80" />
           <span className="pointer-events-none absolute bottom-1 left-1 w-1 h-1 rounded-full bg-[#f4cc72]/80" />
           <span className="pointer-events-none absolute bottom-1 right-1 w-1 h-1 rounded-full bg-[#f4cc72]/80" />
-          <ImperialMenuIcon className="w-5 h-4 transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_0_6px_rgba(244,196,90,0.55)]" />
+          <ImperialMenuIcon className="w-5 h-5 transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_0_6px_rgba(244,196,90,0.55)]" />
         </button>
 
         {/* Ornate Imperial Search Scroll Bar */}
@@ -88,26 +87,25 @@ export default function TopBar({
               searchFocused ? 'imperial-search-scroll-focus' : ''
             }`}
           >
-            {/* Left gilded scroll cap accent */}
             <span
               className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full bg-gradient-to-b from-transparent via-[#ecc062]/75 to-transparent"
               aria-hidden="true"
             />
-            {/* Right gilded scroll cap accent */}
             <span
               className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full bg-gradient-to-b from-transparent via-[#ecc062]/75 to-transparent"
               aria-hidden="true"
             />
 
-            <Search
-              className={`w-4 h-4 shrink-0 transition-colors ${
+            <MagnifyingGlass
+              size={18}
+              weight="duotone"
+              className={`shrink-0 transition-colors ${
                 searchFocused
                   ? 'text-[#ffe191] drop-shadow-[0_0_6px_rgba(255,214,107,0.65)]'
                   : 'text-[#d9b263]'
               }`}
             />
 
-            {/* Tiny golden diamond divider */}
             <span className="w-1.5 h-1.5 rotate-45 bg-[#d9a84e]/55 shrink-0" />
 
             <input
@@ -125,7 +123,7 @@ export default function TopBar({
                 className="p-1 rounded-full text-[#c7b290] hover:text-[#fff3d2] hover:bg-white/10 cursor-pointer"
                 aria-label="Clear search"
               >
-                <X className="w-3.5 h-3.5" />
+                <X size={14} weight="bold" />
               </button>
             ) : (
               <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-[#241912] border border-[#d4a44c]/30 text-[10px] font-semibold tracking-wider text-[#cba96d] uppercase">
@@ -141,7 +139,7 @@ export default function TopBar({
               {filteredBadges.length > 0 ? (
                 <div className="relative z-10 py-1.5">
                   <div className="px-4 py-1.5 text-[10.5px] uppercase tracking-[0.12em] text-[#cfa968] font-semibold flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-[#f2c665]" />
+                    <Sparkle size={13} weight="fill" className="text-[#f2c665]" />
                     Imperial Treasury Matches
                   </div>
                   {filteredBadges.map((badge) => (
@@ -153,10 +151,9 @@ export default function TopBar({
                       }}
                       className="w-full flex items-center gap-3 px-4 py-2 hover:bg-[#d4a44c]/14 text-left transition-colors cursor-pointer"
                     >
-                      <BadgeEmblem
-                        badge={badge}
-                        className="w-9 h-9 shrink-0 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
-                      />
+                      <div className="w-10 h-10 shrink-0">
+                        <BadgeArtwork badge={badge} mode={badgeArtMode} />
+                      </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-[13.5px] font-semibold text-[#fff5e2] truncate">
                           {badge.name}
@@ -194,9 +191,8 @@ export default function TopBar({
         </div>
       </div>
 
-      {/* Right: Gilded Notification Bell + Sovereign User Profile Pill */}
+      {/* Right: Gilded Phosphor Notification Bell + Sovereign User Profile Pill */}
       <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-        {/* Notifications */}
         <div ref={notifRef} className="relative">
           <button
             onClick={() => {
@@ -206,7 +202,7 @@ export default function TopBar({
             className="imperial-seal-btn relative w-[40px] h-[40px] rounded-full flex items-center justify-center text-[#f2d493] hover:text-[#fff3cc] cursor-pointer"
             aria-label="Notifications"
           >
-            <Bell className="w-[19px] h-[19px]" strokeWidth={1.9} />
+            <Bell size={20} weight="duotone" />
             {unreadCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#ff3b3b] to-[#b51212] border border-[#ffd88a]/60 text-white text-[10px] font-bold flex items-center justify-center shadow-[0_0_10px_rgba(224,40,40,0.8)]">
                 {unreadCount}
@@ -219,7 +215,7 @@ export default function TopBar({
               <CardCornerOrnaments />
               <div className="relative z-10 flex items-center justify-between px-4 py-3 border-b border-[#d4a44c]/25">
                 <div className="flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#efc264]" />
+                  <Sparkle size={16} weight="fill" className="text-[#efc264]" />
                   <span className="text-[13px] font-semibold text-[#fff3da]">
                     Imperial Decrees
                   </span>
@@ -229,7 +225,7 @@ export default function TopBar({
                     onClick={onMarkAllRead}
                     className="flex items-center gap-1 text-[11px] text-[#e6ba60] hover:text-[#fff1bf] cursor-pointer"
                   >
-                    <Check className="w-3 h-3" /> Mark all read
+                    <Check size={13} weight="bold" /> Mark all read
                   </button>
                 )}
               </div>
@@ -264,7 +260,6 @@ export default function TopBar({
           )}
         </div>
 
-        {/* Sovereign User Profile Capsule */}
         <div ref={profileRef} className="relative">
           <button
             onClick={() => {
@@ -288,8 +283,10 @@ export default function TopBar({
                 {user.shortRank}
               </div>
             </div>
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-[#d4b072] transition-transform duration-200 ${
+            <CaretDown
+              size={14}
+              weight="bold"
+              className={`text-[#d4b072] transition-transform duration-200 ${
                 profileOpen ? 'rotate-180' : ''
               }`}
             />
@@ -312,7 +309,7 @@ export default function TopBar({
                   }}
                   className="w-full flex items-center gap-2.5 px-4 py-2 text-[12.5px] text-[#e6d7c0] hover:bg-[#d4a44c]/14 hover:text-white cursor-pointer"
                 >
-                  <User className="w-4 h-4 text-[#ebb95c]" /> Sovereign Profile
+                  <UserCircle size={17} weight="duotone" className="text-[#ebb95c]" /> Sovereign Profile
                 </button>
                 <button
                   onClick={() => {
@@ -321,7 +318,7 @@ export default function TopBar({
                   }}
                   className="w-full flex items-center gap-2.5 px-4 py-2 text-[12.5px] text-[#e6d7c0] hover:bg-[#d4a44c]/14 hover:text-white cursor-pointer"
                 >
-                  <Shield className="w-4 h-4 text-[#ebb95c]" /> Badge Library
+                  <ShieldCheck size={17} weight="duotone" className="text-[#ebb95c]" /> Badge Library
                 </button>
                 <button
                   onClick={() => {
@@ -330,7 +327,7 @@ export default function TopBar({
                   }}
                   className="w-full flex items-center gap-2.5 px-4 py-2 text-[12.5px] text-[#e6d7c0] hover:bg-[#d4a44c]/14 hover:text-white cursor-pointer"
                 >
-                  <Settings className="w-4 h-4 text-[#ebb95c]" /> Realm Settings
+                  <GearSix size={17} weight="duotone" className="text-[#ebb95c]" /> Realm Settings
                 </button>
               </div>
             </div>

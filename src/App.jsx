@@ -5,13 +5,12 @@ import TopBar from './components/TopBar';
 import HeroBanner from './components/HeroBanner';
 import BadgeCardSection from './components/BadgeCardSection';
 import PromoCard from './components/PromoCard';
-import EmberParticles from './components/EmberParticles';
 import BadgeLibraryView from './components/BadgeLibraryView';
 import BadgeDetailView from './components/BadgeDetailView';
 import {
   ProfileView,
-  RankingsView,
   AchievementsView,
+  RankingsView,
   CommunityView,
   SettingsView,
 } from './components/SubViews';
@@ -37,28 +36,36 @@ export default function App() {
   const saved = loadSavedState();
 
   const [activeTab, setActiveTab] = useState('home');
-  const [explorerCategory, setExplorerCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [detailBadge, setDetailBadge] = useState(
-    ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0]
-  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [toast, setToast] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [detailBadge, setDetailBadge] = useState(
+    () =>
+      ALL_BADGES.find((b) => b.id === 'leg-dragon') ||
+      ALL_BADGES[0]
+  );
 
   const [profile, setProfile] = useState(saved?.profile || USER_PROFILE);
-  const [equippedBadge, setEquippedBadge] = useState(saved?.equippedBadge || null);
-  const [trackedBadges, setTrackedBadges] = useState(saved?.trackedBadges || []);
-  const [claimedQuests, setClaimedQuests] = useState(saved?.claimedQuests || []);
-  const [notifications, setNotifications] = useState(NOTIFICATIONS);
+  const [equippedBadgeId, setEquippedBadgeId] = useState(
+    saved?.equippedBadgeId || 'rank-emperor'
+  );
+  const [trackedBadges, setTrackedBadges] = useState(
+    saved?.trackedBadges || ['leg-dragon']
+  );
+  const [claimedQuests, setClaimedQuests] = useState(
+    saved?.claimedQuests || []
+  );
   const [prefs, setPrefs] = useState(
     saved?.prefs || {
-      embers: true,
-      badgeGlow: true,
-      publicProfile: true,
-      decreesNotif: true,
+      publicShowcase: true,
+      unlockAlerts: true,
+      emberEffects: true,
+      badgeArtMode: 'svg',
     }
   );
+  const [notifications, setNotifications] = useState(NOTIFICATIONS);
+  const [toastMessage, setToastMessage] = useState('');
 
   useEffect(() => {
     try {
@@ -66,7 +73,7 @@ export default function App() {
         STORAGE_KEY,
         JSON.stringify({
           profile,
-          equippedBadge,
+          equippedBadgeId,
           trackedBadges,
           claimedQuests,
           prefs,
@@ -75,82 +82,57 @@ export default function App() {
     } catch {
       // ignore storage quota errors
     }
-  }, [profile, equippedBadge, trackedBadges, claimedQuests, prefs]);
+  }, [profile, equippedBadgeId, trackedBadges, claimedQuests, prefs]);
 
-  const showToast = (message) => {
-    setToast(message);
-    window.clearTimeout(window.__empireToastTimer);
-    window.__empireToastTimer = window.setTimeout(() => setToast(null), 3200);
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? '' : prev));
+    }, 3000);
   };
 
-  const generationCat = BADGE_CATEGORIES.find((c) => c.id === 'generation');
-  const rankCat = BADGE_CATEGORIES.find((c) => c.id === 'rank');
-  const achievementCat = BADGE_CATEGORIES.find((c) => c.id === 'achievement');
-  const activityCat = BADGE_CATEGORIES.find((c) => c.id === 'activity');
-  const socialCat = BADGE_CATEGORIES.find((c) => c.id === 'social');
-  const specialCat = BADGE_CATEGORIES.find((c) => c.id === 'special');
-  const rareCat = BADGE_CATEGORIES.find((c) => c.id === 'rare');
+  const equippedBadge =
+    ALL_BADGES.find((b) => b.id === equippedBadgeId) || ALL_BADGES[0];
+  const badgeArtMode = prefs.badgeArtMode || 'svg';
 
   const handleOpenBadgeDetail = (badge) => {
+    if (!badge) return;
     setDetailBadge(badge);
     setActiveTab('badge-detail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleViewAllCategory = (categoryId) => {
-    setExplorerCategory(categoryId);
-    setActiveTab('badges');
+  const handleOpenDragonLegendPage3 = () => {
+    const dragonLegend =
+      ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0];
+    setDetailBadge(dragonLegend);
+    setActiveTab('badge-detail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleToggleSidebar = () => {
-    if (window.innerWidth < 1024) {
-      setMobileMenuOpen((prev) => !prev);
-    } else {
-      setSidebarCollapsed((prev) => !prev);
-    }
-  };
-
-  const handleMarkAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
-  };
-
-  const handleToggleEquip = (badge) => {
-    setEquippedBadge((prev) => {
-      const next = prev?.id === badge.id ? null : badge;
-      showToast(
-        next
-          ? `Equipped "${badge.name}" on your Sovereign Profile`
-          : `Unequipped "${badge.name}"`
-      );
-      return next;
-    });
+  const handleEquipBadge = (badge) => {
+    setEquippedBadgeId(badge.id);
+    showToast(`Equipped “${badge.name}” as your Imperial Crest!`);
   };
 
   const handleToggleTrack = (badge) => {
     setTrackedBadges((prev) => {
       const exists = prev.includes(badge.id);
-      const next = exists ? prev.filter((id) => id !== badge.id) : [...prev, badge.id];
       showToast(
         exists
-          ? `Stopped tracking "${badge.name}"`
-          : `Now tracking progress for "${badge.name}"`
+          ? `Removed “${badge.name}” from tracked decrees.`
+          : `Tracking progress for “${badge.name}”!`
       );
-      return next;
+      return exists ? prev.filter((id) => id !== badge.id) : [...prev, badge.id];
     });
   };
 
   const handleShareBadge = (badge) => {
-    const text = `Empire of Chinese — ${profile.name} (${profile.title}) showcased the ${badge.name} [${badge.rarity}] badge!`;
+    const shareText = `Empire of Chinese — ${profile.name} unlocked the ${badge.rarity} “${badge.name}” badge (+${badge.honor} Honor)!`;
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {});
+      navigator.clipboard.writeText(shareText).catch(() => {});
     }
-    showToast(`Copied "${badge.name}" imperial proclamation to clipboard`);
-  };
-
-  const handleUpdateProfile = (updates) => {
-    setProfile((prev) => ({ ...prev, ...updates }));
-    showToast('Imperial profile decree saved');
+    showToast(`Copied “${badge.name}” Imperial Glory Decree to clipboard!`);
   };
 
   const handleClaimQuest = (quest) => {
@@ -163,243 +145,193 @@ export default function App() {
       while (nextXp >= nextTarget) {
         nextXp -= nextTarget;
         nextLevel += 1;
-        nextTarget = Math.round(nextTarget * 1.15);
+        nextTarget += 1000;
       }
-      const leveledUp = nextLevel > prev.level;
-      showToast(
-        leveledUp
-          ? `Ascended to Lv. ${nextLevel}! (+${quest.xp.toLocaleString()} XP)`
-          : `Claimed +${quest.xp.toLocaleString()} XP from "${quest.title}"`
-      );
       return {
         ...prev,
         level: nextLevel,
         xpCurrent: nextXp,
         xpTarget: nextTarget,
+        honorPoints: prev.honorPoints + quest.honor,
       };
     });
+    showToast(`Claimed ${quest.reward} & +${quest.honor} Honor Points!`);
+  };
+
+  const handleUpdateProfile = (patch) => {
+    setProfile((prev) => ({ ...prev, ...patch }));
+    showToast('Imperial Sovereign profile updated.');
   };
 
   const handleTogglePref = (key) => {
-    setPrefs((p) => ({ ...p, [key]: !p[key] }));
+    setPrefs((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const isHeroTab =
-    activeTab === 'home' || activeTab === 'badges' || activeTab === 'badge-detail';
+  const handleSetArtMode = (mode) => {
+    setPrefs((prev) => ({ ...prev, badgeArtMode: mode }));
+    showToast(
+      mode === 'svg'
+        ? 'Switched to Custom MMORPG Vector SVGs!'
+        : 'Switched to Painted Badge Art!'
+    );
+  };
 
-  const topBarElement = (
+  const handleMarkAllRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+  };
+
+  const handleToggleSidebar = () => {
+    if (window.innerWidth < 1024) {
+      setMobileMenuOpen((prev) => !prev);
+    } else {
+      setSidebarCollapsed((prev) => !prev);
+    }
+  };
+
+  const renderTopBar = (transparent, placeholder = 'Search badges, ranks...') => (
     <TopBar
-      transparent={isHeroTab}
-      searchPlaceholder={
-        activeTab === 'home' ? 'Search badges, ranks...' : 'Search badges...'
-      }
-      profile={profile}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       onSelectBadge={handleOpenBadgeDetail}
       notifications={notifications}
       onMarkAllRead={handleMarkAllRead}
-      onNavigate={(tab) => {
-        if (tab === 'badges') setExplorerCategory('all');
-        setActiveTab(tab);
-      }}
+      onNavigate={(tab) => setActiveTab(tab)}
       onToggleSidebar={handleToggleSidebar}
+      transparent={transparent}
+      profile={profile}
+      badgeArtMode={badgeArtMode}
+      searchPlaceholder={placeholder}
     />
   );
 
   return (
-    <div className="min-h-screen w-full bg-[#0b0807] text-[#f5efe6] flex relative overflow-x-hidden">
-      {/* Ambient golden clouds & crimson silk atmospheric glow framing the dashboard edges */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 42% 28% at 15% 100%, rgba(235,164,62,0.30), transparent 68%), radial-gradient(ellipse 46% 30% at 86% 100%, rgba(196,34,26,0.34), transparent 70%), radial-gradient(ellipse 30% 18% at 52% 100%, rgba(212,118,36,0.18), transparent 72%)',
-        }}
-      />
-
-      {/* Subtle floating golden imperial embers */}
-      <EmberParticles enabled={prefs.embers} />
-
-      {/* Left Imperial Navigation Sidebar */}
+    <div className="min-h-screen flex bg-[#0c0908] text-[#f5ecd9] selection:bg-[#d4a44c]/35 selection:text-[#fff6dc]">
+      {/* Persistent Imperial Left Sidebar */}
       <Sidebar
         activeTab={activeTab}
-        profile={profile}
-        collapsed={sidebarCollapsed}
-        onSelectTab={(tab) => {
-          if (tab === 'badges') setExplorerCategory('all');
-          setActiveTab(tab);
-        }}
+        onSelectTab={(tab) => setActiveTab(tab)}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        collapsed={sidebarCollapsed}
+        profile={profile}
       />
 
-      {/* Main Content Shell */}
-      <div className="relative z-10 flex-1 flex flex-col min-w-0">
-        {/* On non-hero tabs, render standard top bar */}
-        {!isHeroTab && topBarElement}
-
-        {/* Page 1 — Home Imperial Dashboard */}
+      {/* Main Content Stage */}
+      <div className="flex-1 min-w-0 flex flex-col">
         {activeTab === 'home' ? (
-          <main className="flex-1 flex flex-col">
+          /* ================= PAGE 1: HOME DASHBOARD ================= */
+          <>
             <HeroBanner
-              topBarSlot={topBarElement}
+              onExploreBadges={() => setActiveTab('badges')}
+              topBar={renderTopBar(true, 'Search badges, ranks...')}
               profile={profile}
-              onViewProfile={() => setActiveTab('profile')}
-              equippedBadge={equippedBadge}
+              showEmbers={prefs.emberEffects}
             />
 
-            <div className="px-4 sm:px-6 lg:px-7 pt-3 pb-7 space-y-4">
-              {/* Row 1: Generation Badges (46%) + Rank Badges (54%) */}
-              <div className="grid grid-cols-1 xl:grid-cols-[46fr_54fr] gap-4">
-                <BadgeCardSection
-                  category={generationCat}
-                  large
-                  showGlow={prefs.badgeGlow}
-                  onSelectBadge={handleOpenBadgeDetail}
-                  onViewAll={handleViewAllCategory}
-                  highlightQuery={searchQuery}
-                />
-                <BadgeCardSection
-                  category={rankCat}
-                  large
-                  showGlow={prefs.badgeGlow}
-                  onSelectBadge={handleOpenBadgeDetail}
-                  onViewAll={handleViewAllCategory}
-                  highlightQuery={searchQuery}
-                />
+            <main className="relative z-10 flex-1 px-4 sm:px-6 lg:px-7 pb-8 -mt-4 max-w-[1440px] w-full mx-auto">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                {BADGE_CATEGORIES.map((category) => (
+                  <BadgeCardSection
+                    key={category.id}
+                    category={category}
+                    onSelectBadge={handleOpenBadgeDetail}
+                    onViewAll={() => setActiveTab('badges')}
+                    equippedBadgeId={equippedBadgeId}
+                    badgeArtMode={badgeArtMode}
+                  />
+                ))}
+                <PromoCard onExploreMore={() => setActiveTab('badges')} />
               </div>
 
-              {/* Row 2: Achievement + Activity + Social */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <BadgeCardSection
-                  category={achievementCat}
-                  showGlow={prefs.badgeGlow}
-                  onSelectBadge={handleOpenBadgeDetail}
-                  onViewAll={handleViewAllCategory}
-                  highlightQuery={searchQuery}
-                />
-                <BadgeCardSection
-                  category={activityCat}
-                  showGlow={prefs.badgeGlow}
-                  onSelectBadge={handleOpenBadgeDetail}
-                  onViewAll={handleViewAllCategory}
-                  highlightQuery={searchQuery}
-                />
-                <BadgeCardSection
-                  category={socialCat}
-                  showGlow={prefs.badgeGlow}
-                  onSelectBadge={handleOpenBadgeDetail}
-                  onViewAll={handleViewAllCategory}
-                  highlightQuery={searchQuery}
-                />
-              </div>
-
-              {/* Row 3: Special + Rare & Exclusive + Promo CTA */}
-              <div className="grid grid-cols-1 lg:grid-cols-[34fr_37fr_29fr] gap-4">
-                <BadgeCardSection
-                  category={specialCat}
-                  showGlow={prefs.badgeGlow}
-                  onSelectBadge={handleOpenBadgeDetail}
-                  onViewAll={handleViewAllCategory}
-                  highlightQuery={searchQuery}
-                />
-                <BadgeCardSection
-                  category={rareCat}
-                  showGlow={prefs.badgeGlow}
-                  onSelectBadge={handleOpenBadgeDetail}
-                  onViewAll={handleViewAllCategory}
-                  highlightQuery={searchQuery}
-                />
-                <PromoCard
-                  onExploreAll={() => {
-                    setExplorerCategory('all');
-                    setActiveTab('badges');
-                  }}
-                />
-              </div>
-            </div>
-          </main>
+              <footer className="mt-7 pt-4 border-t border-[#d4a44c]/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-[#8d7d67]">
+                <span>
+                  Empire of Chinese • Imperial Badge System (Page 1 of 3)
+                </span>
+                <span>
+                  {profile.badgesCollected} Badges Unlocked •{' '}
+                  {profile.honorPoints.toLocaleString()} Honor Points
+                </span>
+              </footer>
+            </main>
+          </>
         ) : activeTab === 'badges' ? (
-          /* Page 2 — Badge Library */
+          /* ================= PAGE 2: BADGE LIBRARY ================= */
           <BadgeLibraryView
-            key={explorerCategory}
-            topBarSlot={topBarElement}
-            initialCategory={explorerCategory}
-            initialPage={2}
-            searchQuery={searchQuery}
-            showGlow={prefs.badgeGlow}
+            topBar={renderTopBar(true, 'Search badges, categories...')}
             onSelectBadge={handleOpenBadgeDetail}
-            onGoHome={() => {
-              setActiveTab('home');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onOpenPage3={() => {
-              const dragon =
-                ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0];
-              handleOpenBadgeDetail(dragon);
-            }}
+            onBackToPage1={() => setActiveTab('home')}
+            onOpenPage3={handleOpenDragonLegendPage3}
+            equippedBadgeId={equippedBadgeId}
+            searchQuery={searchQuery}
+            showEmbers={prefs.emberEffects}
+            badgeArtMode={badgeArtMode}
+            profile={profile}
           />
         ) : activeTab === 'badge-detail' ? (
-          /* Page 3 — Monumental Badge Detail Showcase */
+          /* ================= PAGE 3: BADGE DETAIL SHOWCASE ================= */
           <BadgeDetailView
             badge={detailBadge}
-            topBarSlot={topBarElement}
-            profile={profile}
-            isTracked={trackedBadges.includes(detailBadge?.id)}
-            isEquipped={equippedBadge?.id === detailBadge?.id}
-            onToggleTrack={handleToggleTrack}
-            onToggleEquip={handleToggleEquip}
-            onShare={handleShareBadge}
+            topBar={renderTopBar(true, 'Search badges...')}
             onSelectBadge={handleOpenBadgeDetail}
-            onBackToLibrary={() => {
-              setExplorerCategory('all');
-              setActiveTab('badges');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onViewAchievements={() => setActiveTab('achievements')}
+            onNavigate={(tab) => setActiveTab(tab)}
+            isEquipped={equippedBadgeId === detailBadge?.id}
+            isTracked={trackedBadges.includes(detailBadge?.id)}
+            onEquip={handleEquipBadge}
+            onToggleTrack={handleToggleTrack}
+            onShare={handleShareBadge}
+            showEmbers={prefs.emberEffects}
+            badgeArtMode={badgeArtMode}
           />
         ) : (
-          <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6">
-            {activeTab === 'profile' && (
-              <ProfileView
-                profile={profile}
-                onUpdateProfile={handleUpdateProfile}
-                equippedBadge={equippedBadge}
-                onSelectBadge={handleOpenBadgeDetail}
-                onBackHome={() => setActiveTab('home')}
-              />
-            )}
-            {activeTab === 'rankings' && (
-              <RankingsView onBackHome={() => setActiveTab('home')} />
-            )}
-            {activeTab === 'achievements' && (
-              <AchievementsView
-                claimedQuests={claimedQuests}
-                onClaimQuest={handleClaimQuest}
-                onSelectBadge={handleOpenBadgeDetail}
-                onBackHome={() => setActiveTab('home')}
-              />
-            )}
-            {activeTab === 'community' && (
-              <CommunityView onBackHome={() => setActiveTab('home')} />
-            )}
-            {activeTab === 'settings' && (
-              <SettingsView
-                prefs={prefs}
-                onTogglePref={handleTogglePref}
-                onBackHome={() => setActiveTab('home')}
-              />
-            )}
-          </main>
+          /* ================= SECONDARY IMPERIAL PAGES ================= */
+          <>
+            {renderTopBar(false)}
+            <main className="flex-1 px-4 sm:px-6 lg:px-7 py-6 max-w-[1440px] w-full mx-auto">
+              {activeTab === 'profile' && (
+                <ProfileView
+                  profile={profile}
+                  onUpdateProfile={handleUpdateProfile}
+                  equippedBadge={equippedBadge}
+                  onSelectBadge={handleOpenBadgeDetail}
+                  badgeArtMode={badgeArtMode}
+                />
+              )}
+
+              {activeTab === 'achievements' && (
+                <AchievementsView
+                  claimedQuests={claimedQuests}
+                  onClaimQuest={handleClaimQuest}
+                  onSelectBadge={handleOpenBadgeDetail}
+                  badgeArtMode={badgeArtMode}
+                />
+              )}
+
+              {activeTab === 'rankings' && <RankingsView profile={profile} />}
+
+              {activeTab === 'community' && (
+                <CommunityView
+                  onSelectBadge={handleOpenBadgeDetail}
+                  badgeArtMode={badgeArtMode}
+                />
+              )}
+
+              {activeTab === 'settings' && (
+                <SettingsView
+                  prefs={prefs}
+                  onTogglePref={handleTogglePref}
+                  onSetArtMode={handleSetArtMode}
+                />
+              )}
+            </main>
+          </>
         )}
       </div>
 
       {/* Imperial Toast Banner */}
-      {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1a120d]/95 border border-[#ebb95c]/65 text-[13px] font-medium text-[#fff4db] shadow-[0_12px_34px_rgba(0,0,0,0.85),0_0_20px_rgba(235,185,92,0.28)] backdrop-blur-md">
-          <Sparkles className="w-4 h-4 text-[#f5ca6d] shrink-0" />
-          <span>{toast}</span>
+      {toastMessage && (
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-[#1a1310]/95 border border-[#e6ba60]/60 shadow-[0_12px_32px_rgba(0,0,0,0.75)] flex items-center gap-2.5 text-[13px] font-medium text-[#fff4de]">
+          <Sparkle size={18} weight="fill" className="text-[#f4cb6b] shrink-0" />
+          <span>{toastMessage}</span>
         </div>
       )}
     </div>

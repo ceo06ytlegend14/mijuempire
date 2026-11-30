@@ -1,168 +1,150 @@
 import React, { useEffect } from 'react';
 import {
   X,
-  Sparkle as Sparkles,
-  CheckCircle as CheckCircle2,
-  LockSimple as Lock,
-  Medal as Award,
-  CalendarBlank as Calendar,
+  Check,
+  Sparkle,
+  CalendarBlank,
   ShieldCheck,
+  Medal,
+  ArrowSquareOut,
 } from '@phosphor-icons/react';
 import { RARITY_STYLES } from '../data/badgesData';
-import { CardCornerOrnaments } from './ImperialIcons';
-import { BadgeEmblem } from './ImperialBadgeArt';
+import BadgeArtwork from './BadgeArtwork';
 
-export default function BadgeModal({ badge, onClose, isEquipped, onToggleEquip }) {
+export default function BadgeModal({
+  badge,
+  isEquipped,
+  onEquip,
+  onOpenShowcase,
+  onClose,
+  badgeArtMode = 'svg',
+}) {
   useEffect(() => {
+    if (!badge) return;
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [badge, onClose]);
 
   if (!badge) return null;
 
-  const rarityStyle = RARITY_STYLES[badge.rarity] || RARITY_STYLES.Common;
+  const rarityStyle = RARITY_STYLES[badge.rarity] || RARITY_STYLES.Rare;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/78 backdrop-blur-sm"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="badge-modal-title"
     >
       <div
-        className="imperial-card relative w-full max-w-md rounded-2xl p-6 text-center overflow-hidden"
+        className="imperial-card relative w-full max-w-[460px] rounded-2xl overflow-hidden border border-[#d4a44c]/45 shadow-[0_24px_64px_rgba(0,0,0,0.85)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <CardCornerOrnaments />
-
-        {/* Ambient rarity aura */}
-        <div
-          className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-2xl opacity-50"
-          style={{
-            background: `radial-gradient(circle, ${rarityStyle.glow} 0%, transparent 70%)`,
-          }}
-        />
-
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 p-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-[#d6c7b2] hover:text-white transition-colors cursor-pointer"
-          aria-label="Close modal"
+          aria-label="Close badge details"
+          className="absolute top-3.5 right-3.5 z-20 p-1.5 rounded-lg text-[#bfa98a] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X size={18} weight="bold" />
         </button>
 
-        {/* Category + Rarity Pills */}
-        <div className="relative z-10 flex items-center justify-center gap-2 mb-3">
-          <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[#cbb99d]">
-            {badge.categoryTitle}
-          </span>
+        {/* Artwork Stage */}
+        <div
+          className="relative flex flex-col items-center pt-7 pb-5 px-6 text-center"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(212,164,76,0.22) 0%, rgba(28,20,16,0.92) 68%, rgba(16,12,10,1) 100%)',
+          }}
+        >
           <span
-            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${rarityStyle.pill}`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider border ${rarityStyle.pill}`}
           >
+            <Sparkle size={13} weight="fill" />
             {badge.rarity}
           </span>
-        </div>
 
-        {/* Enlarged Badge Emblem */}
-        <div className="relative z-10 mx-auto my-3 w-32 h-32 flex items-center justify-center">
-          <div
-            className="pointer-events-none absolute inset-0 rounded-full opacity-75 animate-pulse-glow"
-            style={{
-              background: `radial-gradient(circle, ${rarityStyle.glow} 0%, transparent 72%)`,
-            }}
-          />
-          <BadgeEmblem
-            badge={badge}
-            className="relative z-10 w-28 h-28 drop-shadow-[0_10px_22px_rgba(0,0,0,0.85)]"
-          />
-        </div>
-
-        <h3
-          id="badge-modal-title"
-          className="relative z-10 font-serif-display text-[24px] font-bold text-gold-bright"
-        >
-          {badge.name}
-        </h3>
-
-        <p className="relative z-10 mt-2 text-[13.5px] leading-relaxed text-[#d9cbb6]">
-          {badge.description}
-        </p>
-
-        {/* Info Grid */}
-        <div className="relative z-10 mt-5 grid grid-cols-2 gap-2.5 text-left">
-          <div className="rounded-xl bg-[#120d0b]/90 border border-[#d4a44c]/20 p-3">
-            <div className="flex items-center gap-1.5 text-[11px] text-[#a5947a]">
-              <Sparkles className="w-3.5 h-3.5 text-[#efc364]" />
-              XP Reward
-            </div>
-            <div className="mt-0.5 text-[15px] font-bold text-[#fff4dd]">
-              +{badge.xp.toLocaleString()} XP
+          <div className="relative mt-4 w-36 h-36 flex items-center justify-center overflow-visible">
+            <div
+              className="absolute inset-2 rounded-full blur-2xl opacity-75"
+              style={{ background: rarityStyle.glow }}
+            />
+            <div className="relative z-10 w-full h-full">
+              <BadgeArtwork badge={badge} mode={badgeArtMode} />
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#120d0b]/90 border border-[#d4a44c]/20 p-3">
-            <div className="flex items-center gap-1.5 text-[11px] text-[#a5947a]">
-              {badge.earned ? (
-                <Calendar className="w-3.5 h-3.5 text-[#efc364]" />
-              ) : (
-                <Lock className="w-3.5 h-3.5 text-[#c78650]" />
-              )}
-              Status
-            </div>
-            <div className="mt-0.5 text-[13.5px] font-semibold text-[#fff4dd]">
-              {badge.earned ? (
-                <span className="inline-flex items-center gap-1 text-emerald-300">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> {badge.earnedDate}
-                </span>
-              ) : (
-                <span className="text-amber-300">{badge.progress}% Progress</span>
-              )}
-            </div>
-          </div>
+          <h3 className="mt-3 font-serif-display text-[24px] font-bold text-[#fff4de] leading-tight">
+            {badge.name}
+          </h3>
+          <p className="mt-1 text-[12.5px] text-[#c7b08e]">
+            {badge.categoryTitle}
+          </p>
         </div>
 
-        {/* Requirement Box */}
-        <div className="relative z-10 mt-3 rounded-xl bg-[#120d0b]/85 border border-white/[0.08] p-3 text-left">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#b79d74]">
-            <Award className="w-3.5 h-3.5 text-[#e6ba60]" /> Imperial Requirement
-          </div>
-          <p className="mt-1 text-[12.5px] text-[#dfd1bc]">{badge.requirement}</p>
-          {!badge.earned && typeof badge.progress === 'number' && (
-            <div className="mt-2.5 h-2 rounded-full bg-[#241b16] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#b87b24] via-[#f1c462] to-[#fff0b3]"
-                style={{ width: `${badge.progress}%` }}
-              />
-            </div>
-          )}
-        </div>
+        {/* Details & Actions */}
+        <div className="px-6 py-5 bg-[#120e0d] border-t border-[#d4a44c]/18">
+          <p className="text-[13.5px] leading-relaxed text-[#d9cbb5] text-center">
+            {badge.description}
+          </p>
 
-        {/* Action Button */}
-        <div className="relative z-10 mt-5 flex items-center justify-center gap-3">
-          {badge.earned ? (
+          <div className="mt-4 grid grid-cols-3 gap-2.5">
+            <div className="rounded-xl bg-[#1b1512] border border-[#d4a44c]/15 p-2.5 text-center">
+              <div className="flex justify-center text-[#ebb95c]">
+                <Medal size={17} weight="duotone" />
+              </div>
+              <div className="mt-1 text-[13px] font-bold text-[#fff3dc]">
+                +{badge.honor}
+              </div>
+              <div className="text-[10px] text-[#9b8a72]">Honor Pts</div>
+            </div>
+
+            <div className="rounded-xl bg-[#1b1512] border border-[#d4a44c]/15 p-2.5 text-center">
+              <div className="flex justify-center text-[#ebb95c]">
+                <CalendarBlank size={17} weight="duotone" />
+              </div>
+              <div className="mt-1 text-[12px] font-bold text-[#fff3dc] truncate">
+                {badge.earnedDate}
+              </div>
+              <div className="text-[10px] text-[#9b8a72]">Unlocked</div>
+            </div>
+
+            <div className="rounded-xl bg-[#1b1512] border border-[#d4a44c]/15 p-2.5 text-center">
+              <div className="flex justify-center text-[#5eead4]">
+                <ShieldCheck size={17} weight="duotone" />
+              </div>
+              <div className="mt-1 text-[12px] font-bold text-[#fff3dc]">
+                Owned
+              </div>
+              <div className="text-[10px] text-[#9b8a72]">Verified</div>
+            </div>
+          </div>
+
+          <div className="mt-5 flex items-center gap-2.5">
             <button
-              onClick={() => onToggleEquip(badge)}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+              onClick={() => onEquip(badge)}
+              className={`flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-[13px] font-bold transition-all cursor-pointer ${
                 isEquipped
-                  ? 'bg-emerald-950/90 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-900/90'
+                  ? 'bg-[#2a2118] border border-[#d4a44c]/45 text-[#f4cf77]'
                   : 'btn-gold-cta'
               }`}
             >
-              <ShieldCheck className="w-4 h-4" />
-              {isEquipped ? 'Equipped on Profile ✓' : 'Equip on Hero Profile'}
+              <Check size={16} weight="bold" />
+              <span>{isEquipped ? 'Equipped' : 'Equip'}</span>
             </button>
-          ) : (
-            <button
-              onClick={onClose}
-              className="px-5 py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[13px] font-medium text-[#f2e4ce] cursor-pointer"
-            >
-              Continue Imperial Journey
-            </button>
-          )}
+            {onOpenShowcase && (
+              <button
+                onClick={() => {
+                  onClose();
+                  onOpenShowcase(badge);
+                }}
+                className="inline-flex items-center gap-1.5 py-2.5 px-3.5 rounded-xl text-[12.5px] font-semibold text-[#f3ce77] bg-[#211813] border border-[#d4a44c]/35 hover:border-[#f0c56b] cursor-pointer"
+              >
+                <ArrowSquareOut size={15} weight="bold" />
+                <span>Showcase</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

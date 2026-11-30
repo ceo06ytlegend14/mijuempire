@@ -307,12 +307,144 @@
   transform: translateY(-4px) scale(1.06);
 }
 
-.badge-tile img {
-  transition: filter 0.25s ease;
+.badge-tile img,
+.badge-tile .badge-art svg {
+  transition: filter 0.25s ease, transform 0.25s ease;
 }
 
-.badge-tile:hover img {
-  filter: drop-shadow(0 0 12px rgba(245, 195, 88, 0.62)) brightness(1.08);
+.badge-tile:hover img,
+.badge-tile:hover .badge-art svg {
+  filter: drop-shadow(0 0 12px rgba(245, 195, 88, 0.65)) brightness(1.08);
+}
+
+/* Gentle sovereign levitation for Page 3 colossal pedestal badge */
+@keyframes heroBadgeFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.hero-badge-float {
+  animation: heroBadgeFloat 4.2s ease-in-out infinite;
+}
+
+/* Impressive volumetric divine effects behind the Page 3 badge icon (no hard circles!) */
+@keyframes divineSpinSlow {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes divineSpinReverse {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+@keyframes divineBreath {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+@keyframes divineSparkRise {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.5);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-76px) scale(1.15);
+  }
+}
+
+@keyframes divineFlarePulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: translate(-50%, -50%) scaleX(0.9);
+  }
+  50% {
+    opacity: 0.88;
+    transform: translate(-50%, -50%) scaleX(1.14);
+  }
+}
+
+.divine-rays-primary {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 224, 130, 0.34) 0deg 6deg,
+    rgba(255, 148, 36, 0.08) 6deg 14deg,
+    transparent 14deg 24deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 14%, rgba(0,0,0,0.68) 42%, rgba(0,0,0,0) 72%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,1) 14%, rgba(0,0,0,0.68) 42%, rgba(0,0,0,0) 72%);
+  filter: blur(2px);
+  animation: divineSpinSlow 28s linear infinite;
+}
+
+.divine-rays-secondary {
+  background: repeating-conic-gradient(
+    from 12deg,
+    rgba(255, 110, 36, 0.28) 0deg 4deg,
+    transparent 4deg 18deg,
+    rgba(255, 236, 168, 0.24) 18deg 21deg,
+    transparent 21deg 36deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 10%, rgba(0,0,0,0.5) 46%, rgba(0,0,0,0) 70%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 10%, rgba(0,0,0,0.5) 46%, rgba(0,0,0,0) 70%);
+  filter: blur(3px);
+  animation: divineSpinReverse 20s linear infinite;
+}
+
+.divine-aura-core {
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 194, 0.62) 0%,
+    rgba(255, 184, 62, 0.44) 24%,
+    rgba(224, 68, 22, 0.28) 48%,
+    rgba(130, 14, 14, 0.1) 66%,
+    transparent 78%
+  );
+  filter: blur(22px);
+  animation: divineBreath 4.6s ease-in-out infinite;
+}
+
+.divine-flare-beam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 198, 86, 0.12) 22%,
+    rgba(255, 245, 200, 0.72) 50%,
+    rgba(255, 198, 86, 0.12) 78%,
+    transparent 100%
+  );
+  filter: blur(4px);
+  animation: divineFlarePulse 3.8s ease-in-out infinite;
+}
+
+.divine-spark {
+  animation: divineSparkRise var(--spark-dur, 3.2s) ease-out infinite;
+  animation-delay: var(--spark-delay, 0s);
 }
 
 /* Featured radiant glow behind pinnacle badges (5th+ Gen, Emperor, Legend, Ultimate Emperor) */

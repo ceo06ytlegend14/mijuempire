@@ -1,504 +1,546 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
-  CaretLeft as ChevronLeft,
-  CaretRight as ChevronRight,
-  ShareNetwork as Share2,
-  Clock,
+  CaretLeft,
+  CaretRight,
+  Crosshair,
+  ShareNetwork,
+  ShieldCheck,
   Check,
+  Sparkle,
 } from '@phosphor-icons/react';
-import { ALL_BADGES } from '../data/badgesData';
 import {
-  CardCornerOrnaments,
-  CrownIcon,
-  TrophyGoldIcon,
-  StarGoldIcon,
-  UsersGoldIcon,
   RubyDiamondIcon,
   FieryOrbIcon,
   GoldLockIcon,
   GoldCalendarIcon,
+  CardCornerOrnaments,
 } from './ImperialIcons';
-import { BadgeEmblem } from './ImperialBadgeArt';
+import { ALL_BADGES, RARITY_STYLES } from '../data/badgesData';
+import EmberParticles from './EmberParticles';
+import BadgeArtwork from './BadgeArtwork';
 
-function getBadgeDetails(badge, userLevel) {
+const DRAGON_LEGEND_RELATED_IDS = [
+  'spc-dragon-rider',
+  'leg-phoenix',
+  'leg-imperial',
+  'rank-emperor',
+  'rare-ultimate-emperor',
+];
+
+function buildUnlockRequirements(badge) {
   if (badge.id === 'leg-dragon') {
-    return {
-      displayRarity: 'Legendary',
-      displayCategory: 'Legendary',
-      unlockedLabel: 'Forever',
-      tagline: 'The ultimate symbol of power and legacy.',
-      lore: 'Claimed by only the greatest. The Dragon Legend badge represents unmatched strength, wisdom, and eternal glory in the Empire of Chinese.',
-      timestamp: 'Nov 27, 2026 • 09:45 AM',
-      requirements: [
-        { icon: 'trophy', label: 'Reach Empire Level 50', current: userLevel, target: 50, text: `${userLevel} / 50` },
-        { icon: 'star', label: 'Win 1000 Battles', current: 428, target: 1000, text: '428 / 1,000' },
-        { icon: 'crown', label: 'Be Top 1 in Leaderboard (Season)', current: 0, target: 1, text: '0 / 1' },
-      ],
-      relatedIds: [
-        'leg-phoenix',
-        'leg-celestial',
-        'leg-imperial',
-        'leg-timeless',
-        'spc-dragon-rider',
-      ],
-    };
+    return [
+      { label: 'Win 100 Dragon Battles', current: 100, total: 100, tone: 'crimson' },
+      { label: 'Collect 50 Dragon Scales', current: 50, total: 50, tone: 'amber' },
+      { label: 'Reach Imperial Rank 5', current: 5, total: 5, tone: 'crimson' },
+    ];
   }
+  const base = Math.max(10, Math.round((badge.honor || 200) / 8));
+  return [
+    { label: `Complete ${base} ${badge.categoryTitle} Trials`, current: base, total: base, tone: 'crimson' },
+    { label: `Earn ${badge.honor} Imperial Honor Points`, current: badge.honor, total: badge.honor, tone: 'amber' },
+    { label: 'Verify Sovereign Standing in Realm', current: 5, total: 5, tone: 'crimson' },
+  ];
+}
 
-  const catShort = (badge.categoryTitle || 'Imperial').replace(' Badges', '');
-  const reqLevel = badge.rarity === 'Mythic' ? 50 : badge.rarity === 'Legendary' ? 40 : 25;
-  return {
-    displayRarity: badge.rarity || 'Legendary',
-    displayCategory: catShort,
-    unlockedLabel: badge.earned ? 'Forever' : `${badge.progress || 75}%`,
-    tagline: `An immortal emblem of ${catShort.toLowerCase()} mastery.`,
-    lore:
-      badge.description ||
-      `Bestowed upon honored sovereigns who embody the spirit of ${badge.name} across the Empire of Chinese.`,
-    timestamp: `${badge.earnedDate || 'Nov 27, 2026'} • 09:45 AM`,
-    requirements: [
-      {
-        icon: 'trophy',
-        label: `Reach Empire Level ${reqLevel}`,
-        current: Math.min(userLevel, reqLevel),
-        target: reqLevel,
-        text: `${Math.min(userLevel, reqLevel)} / ${reqLevel}`,
-      },
-      {
-        icon: 'star',
-        label: badge.requirement || 'Complete Imperial Trials',
-        current: badge.earned ? 100 : badge.progress || 72,
-        target: 100,
-        text: badge.earned ? '100 / 100' : `${badge.progress || 72} / 100`,
-      },
-      {
-        icon: 'crown',
-        label: `Earn +${(badge.xp || 500).toLocaleString()} Imperial XP`,
-        current: badge.earned ? 1 : 0,
-        target: 1,
-        text: badge.earned ? '1 / 1' : '0 / 1',
-      },
-    ],
-    relatedIds: null,
-  };
+function getBadgeQuote(badge) {
+  if (badge.id === 'leg-dragon') {
+    return '“Master of the Dragon Realm, awarded to those who conquer the mythic beasts and rise as legends of the Empire.”';
+  }
+  return `“${badge.description}”`;
 }
 
 export default function BadgeDetailView({
   badge,
-  topBarSlot,
-  profile,
-  isTracked,
-  isEquipped,
-  onToggleTrack,
-  onToggleEquip,
-  onShare,
+  topBar,
   onSelectBadge,
-  onBackToLibrary,
-  onViewAchievements,
+  onNavigate,
+  isEquipped,
+  isTracked,
+  onEquip,
+  onToggleTrack,
+  onShare,
+  showEmbers = true,
+  badgeArtMode = 'svg',
 }) {
-  const activeBadge =
-    badge || ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0];
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
-  const currentIdx = ALL_BADGES.findIndex((b) => b.id === activeBadge.id);
+  const activeBadge =
+    badge ||
+    ALL_BADGES.find((b) => b.id === 'leg-dragon') ||
+    ALL_BADGES[0];
+
+  const activeIndex = useMemo(
+    () => Math.max(0, ALL_BADGES.findIndex((b) => b.id === activeBadge.id)),
+    [activeBadge.id]
+  );
+
   const handlePrev = () => {
-    const prevIdx = (currentIdx - 1 + ALL_BADGES.length) % ALL_BADGES.length;
+    const prevIdx = (activeIndex - 1 + ALL_BADGES.length) % ALL_BADGES.length;
     onSelectBadge(ALL_BADGES[prevIdx]);
   };
+
   const handleNext = () => {
-    const nextIdx = (currentIdx + 1) % ALL_BADGES.length;
+    const nextIdx = (activeIndex + 1) % ALL_BADGES.length;
     onSelectBadge(ALL_BADGES[nextIdx]);
   };
 
-  const details = getBadgeDetails(activeBadge, profile?.level || 32);
+  const relatedBadges = useMemo(() => {
+    if (activeBadge.id === 'leg-dragon') {
+      return DRAGON_LEGEND_RELATED_IDS.map((id) =>
+        ALL_BADGES.find((b) => b.id === id)
+      ).filter(Boolean);
+    }
+    const sameCat = ALL_BADGES.filter(
+      (b) => b.categoryId === activeBadge.categoryId && b.id !== activeBadge.id
+    );
+    const others = ALL_BADGES.filter(
+      (b) => b.categoryId !== activeBadge.categoryId && b.id !== activeBadge.id
+    );
+    return [...sameCat, ...others].slice(0, 5);
+  }, [activeBadge]);
 
-  const relatedBadges = details.relatedIds
-    ? details.relatedIds
-        .map((id) => ALL_BADGES.find((b) => b.id === id))
-        .filter(Boolean)
-    : ALL_BADGES.filter(
-        (b) =>
-          b.id !== activeBadge.id &&
-          (b.categoryId === activeBadge.categoryId || b.rarity === activeBadge.rarity)
-      ).slice(0, 5);
+  const requirements = useMemo(
+    () => buildUnlockRequirements(activeBadge),
+    [activeBadge]
+  );
+
+  const categoryChipLabel =
+    activeBadge.id === 'leg-dragon'
+      ? 'Achievement'
+      : activeBadge.categoryTitle.replace(' Badges', '').replace(' Titles', '');
+
+  const earnedLabel =
+    activeBadge.id === 'leg-dragon'
+      ? 'October 26, 2024'
+      : activeBadge.earnedDate;
+
+  const rarityStyle = RARITY_STYLES[activeBadge.rarity] || RARITY_STYLES.Legendary;
+
+  const handleStageMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setTilt({ x: -ny * 6, y: nx * 8 });
+  };
 
   return (
-    <main className="relative flex-1 flex flex-col min-h-screen overflow-hidden">
-      {/* Full-Bleed Scenic Background */}
-      <div className="pointer-events-none absolute inset-0 z-0">
+    <div className="relative flex-1 flex flex-col min-w-0 min-h-screen overflow-hidden bg-[#0a0706]">
+      {/* FULL-BLEED SCENIC IMPERIAL PALACE & SKY DRAGON BACKDROP (Never clips foreground badge!) */}
+      <div className="pointer-events-none fixed lg:absolute inset-0 z-0 overflow-hidden">
         <img
           src="/assets/detail-stage-bg.jpg"
-          alt="Imperial Palace Mountain Vista"
-          className="w-full h-full object-cover object-center"
+          alt="Imperial Mountain Palace and Sky Dragon"
+          className="w-full h-full object-cover object-[42%_28%] scale-[1.02]"
         />
-        {/* Subtle edge darkening so TopBar & bottom cards read crisply */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(10,7,8,0.52) 0%, rgba(12,8,9,0.22) 26%, rgba(12,8,9,0.42) 72%, rgba(10,7,7,0.90) 100%)',
+              'linear-gradient(180deg, rgba(10,7,6,0.52) 0%, rgba(10,7,6,0.12) 26%, rgba(10,7,6,0.22) 64%, rgba(9,6,5,0.92) 96%, #090605 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 56% at 32% 48%, rgba(255,196,86,0.14) 0%, transparent 62%)',
           }}
         />
       </div>
 
-      {/* Seamless Floating Imperial TopBar */}
-      {topBarSlot && <div className="relative z-30">{topBarSlot}</div>}
+      {showEmbers && <EmberParticles count={16} />}
 
-      {/* Breadcrumb Row */}
-      <div className="relative z-20 px-4 sm:px-6 lg:px-7 pt-0.5 pb-1 flex items-center gap-2 text-[13px] font-medium">
-        <button
-          onClick={onBackToLibrary}
-          className="inline-flex items-center gap-1.5 text-[#ebd8b8] hover:text-[#ffe49e] transition-colors cursor-pointer drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]"
-        >
-          <ArrowLeft className="w-4 h-4 text-[#ebb95c]" />
-          <span>Badge Library</span>
-        </button>
-        <ChevronRight className="w-3.5 h-3.5 text-[#b59f80]" />
-        <span className="text-[#fff6e5] font-semibold drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
-          {activeBadge.name}
-        </span>
-      </div>
+      {/* TopBar */}
+      {topBar && <div className="relative z-30">{topBar}</div>}
 
-      {/* Main Middle Stage: Left Pedestal Showcase + Right Imperial Dossier Card */}
-      <div className="relative z-10 flex-1 px-4 sm:px-6 lg:px-7 py-2 grid grid-cols-1 xl:grid-cols-[1.12fr_0.88fr] gap-5 items-center">
-        {/* Left Pedestal Zone */}
-        <div className="relative flex flex-col items-center justify-end min-h-[380px] sm:min-h-[470px] xl:min-h-[520px] select-none">
-          {/* Left Carousel Arrow (<) */}
-          <button
-            onClick={handlePrev}
-            aria-label="Previous badge"
-            className="imperial-seal-btn absolute left-1 sm:left-3 top-[45%] -translate-y-1/2 z-30 w-10 h-10 rounded-full flex items-center justify-center text-[#f4d07d] hover:text-white cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          {/* Right Carousel Arrow (>) */}
-          <button
-            onClick={handleNext}
-            aria-label="Next badge"
-            className="imperial-seal-btn absolute right-1 sm:right-3 top-[45%] -translate-y-1/2 z-30 w-10 h-10 rounded-full flex items-center justify-center text-[#f4d07d] hover:text-white cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-
-          {/* Dynamic Pedestal Showcase for all badges including Dragon Legend */}
-          <div className="relative flex flex-col items-center justify-center w-full">
-              {/* Rotating sunburst + radiant glow behind badge */}
-              <div className="pointer-events-none absolute top-[2%] left-1/2 -translate-x-1/2 w-[380px] h-[380px] rounded-full imperial-sunburst opacity-75" />
-              <div
-                className="pointer-events-none absolute top-[6%] left-1/2 -translate-x-1/2 w-[340px] h-[340px] rounded-full blur-2xl opacity-75 animate-pulse-glow"
-                style={{
-                  background:
-                    'radial-gradient(circle, rgba(255,180,62,0.52) 0%, rgba(220,56,22,0.28) 50%, transparent 74%)',
-                }}
-              />
-
-              {/* Orbital 3D energy ring */}
-              <div
-                className="pointer-events-none absolute top-[34%] left-1/2 -translate-x-1/2 w-[380px] h-[380px] sm:w-[440px] sm:h-[440px] z-10"
-                style={{ perspective: '750px' }}
-              >
-                <div className="relative w-full h-full rounded-full border-2 border-[#ffe088]/65 shadow-[0_0_26px_rgba(255,184,56,0.7),inset_0_0_22px_rgba(255,104,28,0.38)] pedestal-energy-orbit">
-                  <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-[#fff9db] shadow-[0_0_16px_5px_#ffd25e]" />
-                </div>
-              </div>
-
-              {/* Custom SVG Badge Floating Above Pedestal */}
-              <div className="relative z-20 -mb-10 sm:-mb-12 animate-float-majestic">
-                <div className="relative w-[250px] h-[250px] sm:w-[300px] sm:h-[300px] flex items-center justify-center">
-                  <BadgeEmblem
-                    badge={activeBadge}
-                    className="relative z-10 w-full h-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.9)]"
-                  />
-                </div>
-              </div>
-
-              {/* 3D Golden Pedestal Base + Plaque */}
-              <div className="relative z-10 w-full max-w-[490px] flex flex-col items-center">
-                <img
-                  src="/assets/detail-pedestal.png"
-                  alt="Imperial Golden Pedestal"
-                  className="w-full h-auto object-contain drop-shadow-[0_20px_36px_rgba(0,0,0,0.95)]"
-                />
-                <div className="plaque-shimmer relative -mt-[78px] sm:-mt-[92px] z-20 px-9 sm:px-12 py-2.5 rounded-lg bg-gradient-to-b from-[#1e0f0b]/96 via-[#100807]/98 to-[#200f09]/96 border-[1.5px] border-[#f2c96c]/90 shadow-[0_10px_28px_rgba(0,0,0,0.94),0_0_22px_rgba(242,184,72,0.38)] overflow-hidden">
-                  <span className="pointer-events-none absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rotate-45 bg-[#1b0f0a] border border-[#f6d075]" />
-                  <span className="pointer-events-none absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rotate-45 bg-[#1b0f0a] border border-[#f6d075]" />
-                  <span className="relative z-10 font-calligraphy text-[24px] sm:text-[29px] leading-none text-gold-bright drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)] whitespace-nowrap">
-                    {activeBadge.name}
-                  </span>
-                </div>
-              </div>
-            </div>
-        </div>
-
-        {/* Right: Translucent Imperial Dossier Card (exact match to screenshot) */}
-        <div
-          className="relative rounded-2xl p-5 sm:p-6 overflow-hidden border border-[#d8a750]/45 shadow-[0_16px_44px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(255,232,168,0.18)] backdrop-blur-md"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(24,14,12,0.80) 0%, rgba(16,10,9,0.88) 100%)',
-          }}
-        >
-          <CardCornerOrnaments />
-
-          {/* Top Rarity Pill */}
-          <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#5a140d]/92 via-[#8c2712]/85 to-[#4b120b]/92 border border-[#f29b4b]/75 text-[12.5px] font-semibold text-[#ffe8bd] shadow-[0_0_18px_rgba(238,110,36,0.42)]">
-              <FieryOrbIcon className="w-4 h-4" />
-              <span>{details.displayRarity}</span>
+      {/* Main Page 3 Showcase Content */}
+      <div className="relative z-10 flex-1 flex flex-col justify-between px-4 sm:px-6 lg:px-7 pb-5 pt-0.5 max-w-[1440px] w-full mx-auto">
+        {/* Breadcrumb Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div className="flex items-center gap-2 text-[12.5px] sm:text-[13px] font-medium text-[#d5c3a8] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+            <button
+              onClick={() => onNavigate('badges')}
+              className="inline-flex items-center gap-1 hover:text-[#ffe191] transition-colors cursor-pointer"
+            >
+              <CaretLeft size={14} weight="bold" />
+              <span>Badge Library</span>
+            </button>
+            <span className="text-[#8e7a5e]">/</span>
+            <span className="text-[#fff5de] font-semibold">
+              {activeBadge.name}
             </span>
           </div>
 
-          {/* Serif Title + Clickable Golden Crown (also toggles Equip!) */}
-          <div className="relative z-10 mt-3 flex items-center gap-3 flex-wrap">
-            <h1 className="font-serif-display text-[34px] sm:text-[42px] font-bold leading-none text-[#fff7e8] tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
-              {activeBadge.name}
-            </h1>
-            <button
-              onClick={() => activeBadge.earned && onToggleEquip(activeBadge)}
-              title={isEquipped ? 'Equipped on Profile (click to unequip)' : 'Click crown to equip on Hero Profile'}
-              className="cursor-pointer transition-transform hover:scale-110"
-            >
-              <CrownIcon className="w-9 h-8 drop-shadow-[0_0_12px_rgba(244,192,76,0.72)]" />
-            </button>
-          </div>
-
-          <p className="relative z-10 mt-1.5 font-serif-display italic text-[15px] text-[#e8cf9f]">
-            {details.tagline}
-          </p>
-
-          <p className="relative z-10 mt-2.5 text-[13.5px] leading-relaxed text-[#e0d3bf]">
-            {details.lore}
-          </p>
-
-          {/* 3 Rounded Pill Metadata Boxes */}
-          <div className="relative z-10 mt-4 grid grid-cols-3 gap-2.5">
-            <div className="rounded-full bg-[#150e0c]/88 border border-[#d4a44c]/35 px-3 py-2 flex items-center justify-center gap-2.5">
-              <RubyDiamondIcon className="w-6 h-6 shrink-0" />
-              <div className="leading-tight min-w-0">
-                <div className="text-[10.5px] text-[#b4a186]">Rarity</div>
-                <div className="text-[12.5px] font-semibold text-[#fff4df] truncate">
-                  {details.displayRarity}
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-full bg-[#150e0c]/88 border border-[#d4a44c]/35 px-3 py-2 flex items-center justify-center gap-2.5">
-              <StarGoldIcon className="w-6 h-6 shrink-0" />
-              <div className="leading-tight min-w-0">
-                <div className="text-[10.5px] text-[#b4a186]">Category</div>
-                <div className="text-[12.5px] font-semibold text-[#fff4df] truncate">
-                  {details.displayCategory}
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-full bg-[#150e0c]/88 border border-[#d4a44c]/35 px-3 py-2 flex items-center justify-center gap-2.5">
-              <GoldCalendarIcon className="w-6 h-6 shrink-0" />
-              <div className="leading-tight min-w-0">
-                <div className="text-[10.5px] text-[#b4a186]">Unlocked</div>
-                <div className="text-[12.5px] font-semibold text-[#fff4df] truncate">
-                  {details.unlockedLabel}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Unlock Requirements Sub-Panel */}
-          <div className="relative z-10 mt-4 rounded-xl bg-[#110c0a]/85 border border-[#d4a44c]/30 p-3.5 sm:p-4">
-            <div className="flex items-center gap-2 mb-2.5">
-              <GoldLockIcon className="w-4 h-4 shrink-0" />
-              <h3 className="text-[14px] font-semibold text-[#fff3dc]">
-                Unlock Requirements
-              </h3>
-            </div>
-
-            <div className="space-y-2.5">
-              {details.requirements.map((req, idx) => {
-                const pct = Math.min(100, Math.round((req.current / req.target) * 100));
-                return (
-                  <div
-                    key={idx}
-                    className="grid grid-cols-[minmax(0,1.25fr)_1fr_auto] items-center gap-3 text-[12.5px]"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {req.icon === 'trophy' && (
-                        <TrophyGoldIcon className="w-4 h-4 shrink-0" />
-                      )}
-                      {req.icon === 'star' && (
-                        <StarGoldIcon className="w-4 h-4 shrink-0" />
-                      )}
-                      {req.icon === 'crown' && (
-                        <CrownIcon className="w-4 h-3.5 shrink-0" />
-                      )}
-                      <span className="text-[#e7dac4] truncate">{req.label}</span>
-                    </div>
-
-                    <div className="h-[7px] rounded-full bg-[#241c17] border border-[#d4a44c]/20 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#b87b24] via-[#f1c462] to-[#fff0b3] shadow-[0_0_8px_rgba(244,196,86,0.7)] transition-all duration-700"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-
-                    <span className="text-[12px] font-semibold text-[#e6d7be] tabular-nums min-w-[64px] text-right">
-                      {req.text}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* CTA Buttons: Track Progress + Share */}
-          <div className="relative z-10 mt-4 flex items-center gap-3">
-            <button
-              onClick={() => onToggleTrack(activeBadge)}
-              className={`flex-1 py-2.5 px-5 rounded-full text-[13.5px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                isTracked
-                  ? 'bg-gradient-to-b from-[#2f4b28] to-[#1a2f17] border border-emerald-400/70 text-emerald-100 shadow-[0_0_18px_rgba(52,211,153,0.28)]'
-                  : 'btn-gold-cta'
-              }`}
-            >
-              {isTracked ? (
-                <>
-                  <Check className="w-4 h-4 stroke-[2.6]" />
-                  <span>Tracking Progress</span>
-                </>
-              ) : (
-                <>
-                  <CrownIcon className="w-5 h-4" />
-                  <span>Track Progress</span>
-                </>
-              )}
-            </button>
-
-            <button
-              onClick={() => onShare(activeBadge)}
-              className="px-5 py-2.5 rounded-full bg-[#18110e]/90 hover:bg-[#281b15] border border-[#d4a44c]/45 hover:border-[#f6d383] text-[13px] font-semibold text-[#f5e7ce] inline-flex items-center gap-2 transition-all cursor-pointer"
-            >
-              <Share2 className="w-4 h-4 text-[#ebb95c]" />
-              <span>Share</span>
-            </button>
-          </div>
+          <span className="text-[11.5px] font-semibold text-[#cbb48c] bg-[#16100d]/80 border border-[#d4a44c]/30 px-2.5 py-0.5 rounded-full">
+            Badge {activeIndex + 1} of {ALL_BADGES.length} • Page 3 of 3
+          </span>
         </div>
-      </div>
 
-      {/* Bottom 2-Column Showcase Row: Related Badges + Achievement Preview */}
-      <div className="relative z-10 px-4 sm:px-6 lg:px-7 pb-5 pt-1 grid grid-cols-1 lg:grid-cols-[0.92fr_1.08fr] gap-4">
-        {/* Bottom-Left: Related Badges */}
-        <div className="imperial-library-card rounded-2xl px-4 sm:px-5 py-3.5 flex flex-col justify-between overflow-hidden">
-          <CardCornerOrnaments />
-
-          <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
-            <div className="flex items-center gap-2.5">
-              <UsersGoldIcon className="w-6 h-5" />
-              <h3 className="text-[15px] font-semibold text-[#fff5e2]">
-                Related Badges
-              </h3>
-            </div>
+        {/* HERO SPLIT STAGE: Left Self-Contained Pedestal Showcase + Right Imperial Dossier Card */}
+        <div className="flex-1 flex flex-col lg:flex-row items-center lg:items-center justify-between gap-6 lg:gap-5 py-1">
+          {/* LEFT SHOWCASE COLUMN: Never-Clipped Custom Vector Badge + Tiered Golden Pedestal + Locked Nameplate */}
+          <div
+            className="relative flex-1 w-full flex items-center justify-center min-h-[380px] sm:min-h-[430px] lg:min-h-[470px]"
+            onMouseMove={handleStageMove}
+            onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+          >
+            {/* Left Carousel Arrow */}
             <button
-              onClick={onBackToLibrary}
-              className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#d8c4a4] hover:text-[#ffe49e] cursor-pointer group"
+              onClick={handlePrev}
+              aria-label="Previous badge"
+              title="Previous Badge"
+              className="imperial-seal-btn absolute left-0 sm:left-2 top-[44%] -translate-y-1/2 z-30 w-10 h-10 rounded-full flex items-center justify-center text-[#f5d896] hover:text-white cursor-pointer"
             >
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              <CaretLeft size={20} weight="bold" />
             </button>
-          </div>
 
-          <div className="relative z-10 grid grid-cols-3 sm:grid-cols-5 gap-2 items-end">
-            {relatedBadges.map((rb) => (
-              <button
-                key={rb.id}
-                onClick={() => onSelectBadge(rb)}
-                className="badge-tile group flex flex-col items-center text-center py-0.5 cursor-pointer focus:outline-none"
+            {/* Right Carousel Arrow */}
+            <button
+              onClick={handleNext}
+              aria-label="Next badge"
+              title="Next Badge"
+              className="imperial-seal-btn absolute right-0 sm:right-2 top-[44%] -translate-y-1/2 z-30 w-10 h-10 rounded-full flex items-center justify-center text-[#f5d896] hover:text-white cursor-pointer"
+            >
+              <CaretRight size={20} weight="bold" />
+            </button>
+
+            {/* UNIFIED SELF-CONTAINED PEDESTAL + CLEAN BADGE + IMPRESSIVE DIVINE EFFECTS */}
+            <div className="relative flex flex-col items-center justify-center w-full max-w-[460px] px-8 sm:px-4 select-none">
+              {/* Multi-Layer Cinematic Divine Energy Behind the Badge Icon (Zero Circles / Zero Fake Crown) */}
+              <div
+                className="pointer-events-none absolute top-[35%] left-1/2 w-[440px] h-[440px] sm:w-[540px] sm:h-[540px] divine-rays-primary mix-blend-screen"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute top-[35%] left-1/2 w-[390px] h-[390px] sm:w-[470px] sm:h-[470px] divine-rays-secondary mix-blend-screen"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute top-[35%] left-1/2 w-[310px] h-[310px] sm:w-[370px] sm:h-[370px] divine-aura-core"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute top-[35%] left-1/2 w-[300px] sm:w-[370px] h-[5px] divine-flare-beam mix-blend-screen"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute top-[35%] left-1/2 w-[240px] sm:w-[300px] h-[240px] sm:h-[300px] -translate-x-1/2 -translate-y-1/2 blur-3xl opacity-55"
+                style={{
+                  background: `radial-gradient(circle, ${rarityStyle.glow} 0%, transparent 72%)`,
+                }}
+                aria-hidden="true"
+              />
+
+              {/* Rising Golden & Crimson Celestial Sparks Behind the Icon */}
+              <div
+                className="pointer-events-none absolute top-[12%] left-1/2 -translate-x-1/2 w-[280px] sm:w-[340px] h-[260px] z-10 overflow-visible"
+                aria-hidden="true"
               >
-                <div className="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px] flex items-center justify-center">
-                  <BadgeEmblem
-                    badge={rb}
-                    className="w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.82)]"
+                {[
+                  { left: '16%', top: '68%', size: 5, dur: '3.1s', delay: '0s', color: '#ffe596' },
+                  { left: '28%', top: '76%', size: 4, dur: '3.7s', delay: '0.8s', color: '#ff9d3b' },
+                  { left: '42%', top: '62%', size: 6, dur: '2.9s', delay: '1.4s', color: '#fff3c4' },
+                  { left: '58%', top: '74%', size: 4, dur: '3.5s', delay: '0.4s', color: '#ff7b2e' },
+                  { left: '72%', top: '66%', size: 5, dur: '3.2s', delay: '1.9s', color: '#ffe596' },
+                  { left: '84%', top: '72%', size: 4, dur: '3.9s', delay: '1.1s', color: '#ffd166' },
+                  { left: '22%', top: '48%', size: 3.5, dur: '2.7s', delay: '2.1s', color: '#fff7d6' },
+                  { left: '78%', top: '52%', size: 3.5, dur: '3.0s', delay: '0.6s', color: '#ffa940' },
+                ].map((s, idx) => (
+                  <span
+                    key={idx}
+                    className="divine-spark absolute rounded-full"
+                    style={{
+                      left: s.left,
+                      top: s.top,
+                      width: `${s.size}px`,
+                      height: `${s.size}px`,
+                      background: s.color,
+                      boxShadow: `0 0 ${s.size * 3}px ${s.color}`,
+                      '--spark-dur': s.dur,
+                      '--spark-delay': s.delay,
+                    }}
+                  />
+                ))}
+              </div>
+
+              {/* Clean, Bold, Unobstructed Badge Icon with Interactive 3D Tilt & Levitation */}
+              <div
+                className="relative z-20 w-[260px] h-[260px] sm:w-[310px] sm:h-[310px] xl:w-[340px] xl:h-[340px] flex items-center justify-center overflow-visible transition-transform duration-200 ease-out"
+                style={{
+                  transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+                }}
+              >
+                <div className="hero-badge-float w-full h-full flex items-center justify-center overflow-visible drop-shadow-[0_0_28px_rgba(255,196,74,0.55)]">
+                  <BadgeArtwork
+                    badge={activeBadge}
+                    mode={badgeArtMode}
+                    hero={true}
                   />
                 </div>
-                <span className="mt-1 text-[11px] leading-[1.2] font-medium text-[#e4d8c4] group-hover:text-[#fff3d2]">
-                  {rb.shortLabel.map((line, i) => (
-                    <span key={i} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
+              </div>
 
-        {/* Bottom-Right: Achievement Preview */}
-        <div className="imperial-library-card rounded-2xl relative overflow-hidden px-4 sm:px-5 py-3.5 flex flex-col justify-between min-h-[158px]">
-          <img
-            src="/assets/detail-achievement-bg.jpg"
-            alt="Golden Sunset Imperial Pagodas"
-            className="pointer-events-none absolute inset-0 w-full h-full object-cover object-right"
-          />
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(16,11,9,0.92) 0%, rgba(16,11,9,0.78) 54%, rgba(16,11,9,0.22) 100%)',
-            }}
-          />
-          <CardCornerOrnaments />
+              {/* Golden Light Pool Cast onto Pedestal Surface */}
+              <div
+                className="pointer-events-none relative z-15 w-[220px] sm:w-[270px] h-[28px] -mt-[34px] mb-[6px] blur-lg opacity-80"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(255,224,126,0.75) 0%, rgba(255,142,36,0.35) 55%, transparent 80%)',
+                }}
+                aria-hidden="true"
+              />
 
-          {/* Header */}
-          <div className="relative z-10 flex items-center justify-between gap-2 mb-1.5">
-            <div className="flex items-center gap-2">
-              <TrophyGoldIcon className="w-5 h-5" />
-              <h3 className="text-[15px] font-semibold text-[#fff5e2]">
-                Achievement Preview
-              </h3>
-            </div>
-            <button
-              onClick={onViewAchievements}
-              className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#e4d0b0] hover:text-[#ffe49e] cursor-pointer group"
-            >
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </button>
-          </div>
-
-          {/* Content Row */}
-          <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 my-auto">
-            <div className="flex items-center gap-3.5">
-              <div className="relative w-[82px] h-[82px] shrink-0 rounded-full p-[2px] bg-gradient-to-b from-[#ffebaa]/80 via-[#d88e2e]/50 to-[#702612]/60 shadow-[0_0_24px_rgba(244,162,48,0.55)] overflow-hidden flex items-center justify-center">
-                <BadgeEmblem
-                  badge={activeBadge}
-                  className="w-full h-full"
+              {/* Transparent 3D Tiered Golden Pedestal with Crimson Ribbons */}
+              <div className="relative z-10 w-[320px] sm:w-[390px] xl:w-[430px] -mt-[42px] sm:-mt-[50px] xl:-mt-[56px] pointer-events-none">
+                <img
+                  src="/assets/detail-pedestal.png"
+                  alt="Imperial Golden Pedestal"
+                  className="w-full h-auto object-contain drop-shadow-[0_20px_32px_rgba(0,0,0,0.92)]"
                 />
               </div>
 
-              <div className="leading-snug">
-                <h4 className="text-[15.5px] font-bold text-[#fff6e4]">
-                  {activeBadge.name} Achieved!
-                </h4>
-                <p className="mt-0.5 text-[12px] text-[#dfd1bc]">
-                  You have unlocked the {activeBadge.name} badge.
-                </p>
-                <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-[#cab89d]">
-                  <Clock className="w-3.5 h-3.5 text-[#e6ba60]" />
-                  <span>{details.timestamp}</span>
-                </p>
+              {/* Ornate Gilded Lacquer Nameplate Plaque — Locked to Pedestal Front */}
+              <div className="relative z-30 -mt-[78px] sm:-mt-[92px] xl:-mt-[100px] px-1">
+                <div className="plaque-shimmer relative min-w-[218px] sm:min-w-[258px] px-6 py-2.5 rounded-lg bg-gradient-to-b from-[#231712] via-[#130c09] to-[#0c0705] border-2 border-[#e9bd62] shadow-[0_10px_28px_rgba(0,0,0,0.92),inset_0_0_0_1.5px_rgba(122,74,18,0.85),0_0_24px_rgba(244,192,78,0.35)] text-center overflow-hidden">
+                  {/* Corner Gold Rivets */}
+                  <span className="pointer-events-none absolute top-1.5 left-1.5 w-1.5 h-1.5 rounded-full bg-[#ffe8a3] shadow-[0_0_4px_#ffd466]" />
+                  <span className="pointer-events-none absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#ffe8a3] shadow-[0_0_4px_#ffd466]" />
+                  <span className="pointer-events-none absolute bottom-1.5 left-1.5 w-1.5 h-1.5 rounded-full bg-[#ffe8a3] shadow-[0_0_4px_#ffd466]" />
+                  <span className="pointer-events-none absolute bottom-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#ffe8a3] shadow-[0_0_4px_#ffd466]" />
+
+                  <div className="font-serif-display text-[20px] sm:text-[23px] font-bold tracking-[0.04em] text-gold-bright drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] leading-tight whitespace-nowrap">
+                    {activeBadge.name}
+                  </div>
+                </div>
               </div>
             </div>
-
-            {/* Right-side Golden Calligraphic Motto */}
-            <div className="hidden sm:block text-right pr-1 transform -rotate-[5deg] select-none shrink-0">
-              <span className="font-calligraphy text-[26px] lg:text-[29px] leading-[1.05] text-gold-bright drop-shadow-[0_3px_14px_rgba(0,0,0,0.98)] block">
-                Your Glory
-                <br />
-                Lives Forever
-              </span>
-            </div>
           </div>
+
+          {/* RIGHT COLUMN: IMPERIAL DOSSIER CARD */}
+          <aside className="imperial-library-card relative w-full lg:w-[445px] xl:w-[475px] shrink-0 rounded-[16px] px-5 sm:px-6 py-5">
+            <CardCornerOrnaments />
+
+            <div className="relative z-10">
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-serif-display text-[32px] sm:text-[37px] leading-[1.06] font-bold text-[#fff8e8] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]">
+                  {activeBadge.name}
+                </h2>
+                <span className="shrink-0 mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#241913] border border-[#e3b558]/40 text-[11px] font-bold text-[#f7d37c]">
+                  <Sparkle size={13} weight="fill" className="text-[#f7c852]" />
+                  +{activeBadge.honor}
+                </span>
+              </div>
+
+              {/* Status Pills Row */}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-gradient-to-b from-[#6e1515]/90 to-[#420b0b]/95 border border-[#e38664]/50 text-[12px] font-semibold text-[#ffe8cc] shadow-[inset_0_1px_0_rgba(255,212,170,0.28)]">
+                  <RubyDiamondIcon className="w-4 h-4" />
+                  <span>{activeBadge.rarity}</span>
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#241b16]/90 border border-[#d4a44c]/30 text-[12px] font-semibold text-[#ede0c9]">
+                  <FieryOrbIcon className="w-4 h-4" />
+                  <span>{categoryChipLabel}</span>
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#2a1f16]/95 border border-[#e5b85c]/45 text-[12px] font-semibold text-[#ffe4a0]">
+                  <GoldLockIcon className="w-4 h-4" />
+                  <span>Unlocked</span>
+                </span>
+              </div>
+
+              {/* Earned Date */}
+              <div className="mt-3 flex items-center gap-2 text-[13px] text-[#cbb89b]">
+                <GoldCalendarIcon className="w-4 h-4 shrink-0" />
+                <span>
+                  Earned:{' '}
+                  <strong className="font-semibold text-[#fff3da]">
+                    {earnedLabel}
+                  </strong>
+                </span>
+              </div>
+
+              {/* Lore Quote */}
+              <p className="mt-3.5 text-[13.5px] sm:text-[14px] leading-[1.55] text-[#e8dac3]">
+                {getBadgeQuote(activeBadge)}
+              </p>
+
+              {/* Unlock Requirements */}
+              <div className="mt-4 pt-3.5 border-t border-[#d4a44c]/22">
+                <h3 className="font-serif-display text-[17.5px] font-semibold text-[#f8e6c2] mb-3">
+                  Unlock Requirements
+                </h3>
+
+                <div className="space-y-3">
+                  {requirements.map((req) => {
+                    const pct = Math.min(100, Math.round((req.current / req.total) * 100));
+                    return (
+                      <div key={req.label}>
+                        <div className="flex items-center justify-between text-[12.5px] mb-1.5">
+                          <span className="text-[#e6d6bc] font-medium">
+                            {req.label}
+                          </span>
+                          <span className="text-[#f4dca8] font-semibold tabular-nums">
+                            {req.current} / {req.total}
+                          </span>
+                        </div>
+                        <div className="h-[8px] w-full rounded-full bg-[#241a15] border border-[#d4a44c]/25 overflow-hidden p-[1px]">
+                          <div
+                            className={`h-full rounded-full transition-all duration-700 ${
+                              req.tone === 'amber'
+                                ? 'bg-gradient-to-r from-[#b87118] via-[#eab34a] to-[#ffe699] shadow-[0_0_10px_rgba(245,194,80,0.65)]'
+                                : 'bg-gradient-to-r from-[#8f1616] via-[#d94624] to-[#f7ba54] shadow-[0_0_10px_rgba(224,90,40,0.6)]'
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Action Buttons Row (Phosphor Duotone/Bold Icons) */}
+              <div className="mt-5 grid grid-cols-3 gap-2.5">
+                <button
+                  onClick={() => onToggleTrack(activeBadge)}
+                  className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-lg text-[12px] sm:text-[12.5px] font-semibold transition-all cursor-pointer ${
+                    isTracked
+                      ? 'bg-[#2c1f14] border border-[#f0c568] text-[#ffe8a8] shadow-[0_0_14px_rgba(240,192,80,0.3)]'
+                      : 'imperial-seal-btn text-[#efe0c6] hover:text-[#fff6df]'
+                  }`}
+                >
+                  <Crosshair size={16} weight="duotone" className="text-[#f0c568] shrink-0" />
+                  <span className="truncate">
+                    {isTracked ? 'Tracking' : 'Track Progress'}
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => onShare(activeBadge)}
+                  className="imperial-seal-btn inline-flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-lg text-[12px] sm:text-[12.5px] font-semibold text-[#efe0c6] hover:text-[#fff6df] cursor-pointer"
+                >
+                  <ShareNetwork size={16} weight="duotone" className="text-[#f0c568] shrink-0" />
+                  <span>Share</span>
+                </button>
+
+                <button
+                  onClick={() => onEquip(activeBadge)}
+                  className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-lg text-[12px] sm:text-[12.5px] font-bold transition-all cursor-pointer ${
+                    isEquipped
+                      ? 'bg-[#2a1f16] border border-[#f1c668] text-[#ffe7a1]'
+                      : 'btn-gold-cta'
+                  }`}
+                >
+                  {isEquipped ? (
+                    <Check size={16} weight="bold" className="shrink-0" />
+                  ) : (
+                    <ShieldCheck size={16} weight="bold" className="shrink-0" />
+                  )}
+                  <span>{isEquipped ? 'Equipped' : 'Equip'}</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        {/* BOTTOM DUAL CARDS: Related Badges + Achievement Preview */}
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Related Badges */}
+          <section className="imperial-library-card rounded-[14px] px-4 sm:px-5 py-3.5">
+            <CardCornerOrnaments />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-serif-display text-[18px] font-semibold text-[#f8e6c2]">
+                  Related Badges
+                </h3>
+                <button
+                  onClick={() => onNavigate('badges')}
+                  className="text-[11.5px] font-medium text-[#cbb48c] hover:text-[#ffe399] cursor-pointer"
+                >
+                  Explore All →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                {relatedBadges.map((rel) => (
+                  <button
+                    key={rel.id}
+                    onClick={() => onSelectBadge(rel)}
+                    className="badge-tile group flex flex-col items-center text-center px-1 py-1.5 rounded-xl hover:bg-[#d4a44c]/[0.1] cursor-pointer"
+                  >
+                    <div className="relative w-[70px] h-[70px] sm:w-[76px] sm:h-[76px] flex items-center justify-center overflow-visible">
+                      <div className="badge-art w-full h-full flex items-center justify-center">
+                        <BadgeArtwork badge={rel} mode={badgeArtMode} />
+                      </div>
+                    </div>
+                    <span className="mt-1.5 text-[11px] leading-tight font-medium text-[#e4d5be] group-hover:text-[#fff5d8] line-clamp-2">
+                      {rel.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Achievement Preview */}
+          <section className="imperial-library-card relative rounded-[14px] overflow-hidden px-5 py-3.5 flex flex-col justify-between min-h-[146px]">
+            <CardCornerOrnaments />
+
+            <img
+              src="/assets/detail-achievement-bg.jpg"
+              alt="Moonlit Misty Mountain Palace"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(16,12,10,0.86) 0%, rgba(18,13,11,0.58) 54%, rgba(16,12,10,0.88) 100%)',
+              }}
+            />
+
+            <div className="relative z-10 flex items-center justify-between mb-1.5">
+              <h3 className="font-serif-display text-[18px] font-semibold text-[#f8e6c2]">
+                Achievement Preview
+              </h3>
+            </div>
+
+            <div className="relative z-10 flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 my-auto py-1">
+              {/* Clean Un-circled Emblem Preview with Radiant Golden Glow Behind */}
+              <div className="relative w-[82px] h-[82px] shrink-0 flex items-center justify-center overflow-visible">
+                <div
+                  className="pointer-events-none absolute inset-[-6px] blur-lg opacity-75"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(255,204,84,0.58) 0%, rgba(224,78,24,0.22) 55%, transparent 76%)',
+                  }}
+                />
+                <div className="relative z-10 w-full h-full flex items-center justify-center overflow-visible">
+                  <BadgeArtwork badge={activeBadge} mode={badgeArtMode} hero={true} />
+                </div>
+              </div>
+
+              <div className="flex-1 text-center sm:text-left min-w-0">
+                <h4 className="font-calligraphy text-[23px] sm:text-[26px] leading-tight text-gold-bright drop-shadow-[0_2px_10px_rgba(0,0,0,0.92)]">
+                  Your Glory Lives Forever
+                </h4>
+                <p className="mt-0.5 text-[12.5px] text-[#e7d6ba] drop-shadow-[0_1px_6px_rgba(0,0,0,0.92)]">
+                  Share your accomplishment with the empire!
+                </p>
+              </div>
+
+              <button
+                onClick={() => onShare(activeBadge)}
+                className="btn-gold-cta shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[12.5px] font-bold cursor-pointer"
+              >
+                <ShareNetwork size={15} weight="bold" />
+                <span>Share Achievement</span>
+              </button>
+            </div>
+          </section>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

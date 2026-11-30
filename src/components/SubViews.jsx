@@ -1,428 +1,174 @@
 import React, { useState } from 'react';
 import {
-  ArrowLeft,
   Crown,
+  Trophy,
+  Star,
   Flame,
-  Shield,
-  Sparkle as Sparkles,
-  CheckCircle as CheckCircle2,
-  LockSimple as Lock,
-  Users,
-  ChatCircle as MessageSquare,
-  Heart,
-  SlidersHorizontal as Sliders,
-  Bell,
-  Eye,
+  UsersThree,
+  GearSix,
+  ShieldCheck,
+  Sparkle,
+  Check,
+  PencilSimple,
+  Gift,
+  PaintBrush,
 } from '@phosphor-icons/react';
 import {
-  BADGE_CATEGORIES,
   ALL_BADGES,
-  USER_PROFILE,
   LEADERBOARD,
   RARITY_STYLES,
 } from '../data/badgesData';
-import {
-  CardCornerOrnaments,
-  CategoryHeaderIcon,
-  VerifiedCheckIcon,
-} from './ImperialIcons';
-import { BadgeEmblem } from './ImperialBadgeArt';
-
-export function BadgesExplorerView({
-  initialCategory = 'all',
-  searchQuery = '',
-  onSelectBadge,
-  onBackHome,
-}) {
-  const [selectedCat, setSelectedCat] = useState(initialCategory);
-  const [selectedRarity, setSelectedRarity] = useState('All');
-
-  const rarities = ['All', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
-
-  const filtered = ALL_BADGES.filter((b) => {
-    const matchCat = selectedCat === 'all' || b.categoryId === selectedCat;
-    const matchRarity = selectedRarity === 'All' || b.rarity === selectedRarity;
-    const q = searchQuery.trim().toLowerCase();
-    const matchSearch =
-      !q ||
-      b.name.toLowerCase().includes(q) ||
-      b.categoryTitle.toLowerCase().includes(q) ||
-      b.rarity.toLowerCase().includes(q);
-    return matchCat && matchRarity && matchSearch;
-  });
-
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <button
-            onClick={onBackHome}
-            className="inline-flex items-center gap-1.5 text-[12.5px] text-[#d5be97] hover:text-[#ffe7a3] mb-1 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
-          </button>
-          <h2 className="font-serif-display text-[26px] font-bold text-gold-bright">
-            Imperial Badges Treasury
-          </h2>
-          <p className="text-[13px] text-[#b4a38a]">
-            Showing {filtered.length} of {ALL_BADGES.length} signature emblems across all 7 realms
-          </p>
-        </div>
-
-        {/* Rarity filter */}
-        <div className="flex flex-wrap gap-1.5">
-          {rarities.map((r) => (
-            <button
-              key={r}
-              onClick={() => setSelectedRarity(r)}
-              className={`px-3 py-1 rounded-full text-[11.5px] font-medium border transition-all cursor-pointer ${
-                selectedRarity === r
-                  ? 'bg-[#e6ba60]/20 border-[#f1c76c] text-[#fff4d6]'
-                  : 'bg-[#16110f] border-white/10 text-[#b7a790] hover:border-[#d4a44c]/40'
-              }`}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Category Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
-        <button
-          onClick={() => setSelectedCat('all')}
-          className={`px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium border transition-all cursor-pointer ${
-            selectedCat === 'all'
-              ? 'bg-gradient-to-r from-[#d4a042]/30 to-[#a0681e]/20 border-[#ebb95c] text-[#fff4db]'
-              : 'bg-[#15100e] border-[#d4a44c]/20 text-[#bfb099] hover:border-[#d4a44c]/45'
-          }`}
-        >
-          All Categories ({ALL_BADGES.length})
-        </button>
-        {BADGE_CATEGORIES.map((cat) => (
-          <button
-            key={cat.id}
-            onClick={() => setSelectedCat(cat.id)}
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-[12.5px] font-medium border transition-all cursor-pointer ${
-              selectedCat === cat.id
-                ? 'bg-gradient-to-r from-[#d4a042]/30 to-[#a0681e]/20 border-[#ebb95c] text-[#fff4db]'
-                : 'bg-[#15100e] border-[#d4a44c]/20 text-[#bfb099] hover:border-[#d4a44c]/45'
-            }`}
-          >
-            <CategoryHeaderIcon type={cat.icon} className="w-4 h-4" />
-            <span>{cat.title.replace(' Badges', '')}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Badges Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3.5">
-        {filtered.map((badge) => (
-          <button
-            key={badge.id}
-            onClick={() => onSelectBadge(badge)}
-            className="imperial-card badge-tile rounded-2xl p-4 flex flex-col items-center text-center cursor-pointer group"
-          >
-            <CardCornerOrnaments />
-            <div className="w-full flex items-center justify-between mb-1">
-              <span
-                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                  RARITY_STYLES[badge.rarity]?.pill
-                }`}
-              >
-                {badge.rarity}
-              </span>
-              {badge.earned ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              ) : (
-                <Lock className="w-3.5 h-3.5 text-amber-400/80" />
-              )}
-            </div>
-
-            <div className="relative my-2 w-20 h-20 flex items-center justify-center">
-              <BadgeEmblem
-                badge={badge}
-                className="w-full h-full drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
-              />
-            </div>
-
-            <h4 className="text-[13px] font-semibold text-[#fff4df] group-hover:text-[#ffe39b]">
-              {badge.name}
-            </h4>
-            <p className="mt-0.5 text-[11px] text-[#a5947a]">
-              +{badge.xp.toLocaleString()} XP
-            </p>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
+import BadgeArtwork from './BadgeArtwork';
 
 export function ProfileView({
   profile,
   onUpdateProfile,
   equippedBadge,
   onSelectBadge,
-  onBackHome,
+  badgeArtMode = 'svg',
 }) {
-  const user = profile || USER_PROFILE;
   const [editing, setEditing] = useState(false);
-  const [mottoDraft, setMottoDraft] = useState(user.motto);
-  const [titleDraft, setTitleDraft] = useState(user.title);
-  const showcaseBadges = ALL_BADGES.filter((b) => b.featured || b.rarity === 'Mythic').slice(0, 6);
+  const [draftName, setDraftName] = useState(profile.name);
+  const [draftTitle, setDraftTitle] = useState(profile.title);
+  const [savedNotice, setSavedNotice] = useState(false);
 
-  const saveProfile = (e) => {
+  const handleSave = (e) => {
     e.preventDefault();
-    onUpdateProfile?.({
-      motto: mottoDraft.trim() || USER_PROFILE.motto,
-      title: titleDraft.trim() || USER_PROFILE.title,
+    onUpdateProfile({
+      name: draftName.trim() || profile.name,
+      title: draftTitle.trim() || profile.title,
     });
     setEditing(false);
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 2400);
   };
 
   return (
     <div className="space-y-5">
-      <button
-        onClick={onBackHome}
-        className="inline-flex items-center gap-1.5 text-[12.5px] text-[#d5be97] hover:text-[#ffe7a3] cursor-pointer"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
-      </button>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Sovereign Dossier */}
-        <div className="imperial-card rounded-2xl p-6 text-center flex flex-col items-center">
-          <CardCornerOrnaments />
-          <div className="w-28 h-28 rounded-full p-1 avatar-gold-ring">
-            <img
-              src={user.avatar}
-              alt={user.name}
-              className="w-full h-full rounded-full object-cover"
-            />
-          </div>
-          <div className="mt-4 flex items-center gap-2">
-            <h2 className="text-[26px] font-bold text-white">{user.name}</h2>
-            <VerifiedCheckIcon className="w-5 h-5" />
+      <div className="imperial-card rounded-2xl p-6 flex flex-col md:flex-row items-center gap-6">
+        <div className="avatar-gold-ring w-28 h-28 rounded-full shrink-0">
+          <img
+            src={profile.avatar}
+            alt={profile.name}
+            className="w-full h-full rounded-full object-cover object-top"
+          />
+        </div>
+        <div className="flex-1 text-center md:text-left">
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#d4a44c]/15 border border-[#d4a44c]/35 text-[11px] font-semibold text-[#f3ca70]">
+            <Crown size={14} weight="fill" /> Level {profile.level} Sovereign
           </div>
 
-          {!editing ? (
-            <>
-              <p className="text-[14px] text-[#e7c98f] font-medium">{user.title}</p>
-              <p className="mt-1 font-serif-display italic text-[13px] text-[#b8a58a]">
-                “{user.motto}”
-              </p>
-              <button
-                onClick={() => {
-                  setMottoDraft(user.motto);
-                  setTitleDraft(user.title);
-                  setEditing(true);
-                }}
-                className="mt-3 px-3.5 py-1 rounded-full text-[11.5px] font-medium bg-[#1a1310] border border-[#d4a44c]/35 text-[#ecc168] hover:border-[#f8d78b] cursor-pointer"
-              >
-                Edit Title & Motto
-              </button>
-            </>
-          ) : (
-            <form onSubmit={saveProfile} className="mt-3 w-full space-y-2.5 text-left">
-              <div>
-                <label className="text-[10.5px] uppercase tracking-wider text-[#b69f78]">
-                  Imperial Title
-                </label>
-                <input
-                  value={titleDraft}
-                  onChange={(e) => setTitleDraft(e.target.value)}
-                  className="mt-1 w-full rounded-lg bg-[#120d0b] border border-[#d4a44c]/40 px-3 py-1.5 text-[13px] text-white focus:outline-none focus:border-[#f4cc72]"
-                />
-              </div>
-              <div>
-                <label className="text-[10.5px] uppercase tracking-wider text-[#b69f78]">
-                  Motto
-                </label>
-                <input
-                  value={mottoDraft}
-                  onChange={(e) => setMottoDraft(e.target.value)}
-                  className="mt-1 w-full rounded-lg bg-[#120d0b] border border-[#d4a44c]/40 px-3 py-1.5 text-[13px] text-white focus:outline-none focus:border-[#f4cc72]"
-                />
-              </div>
-              <div className="flex gap-2 pt-1">
+          {editing ? (
+            <form onSubmit={handleSave} className="mt-3 space-y-2.5 max-w-md">
+              <input
+                type="text"
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                placeholder="Sovereign Name"
+                className="w-full px-3.5 py-2 rounded-lg bg-[#140f0d] border border-[#d4a44c]/40 text-[#fff4de] text-[14px] focus:outline-none focus:border-[#f0c56b]"
+              />
+              <input
+                type="text"
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+                placeholder="Imperial Title"
+                className="w-full px-3.5 py-2 rounded-lg bg-[#140f0d] border border-[#d4a44c]/40 text-[#eed49f] text-[13px] focus:outline-none focus:border-[#f0c56b]"
+              />
+              <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  className="btn-gold-cta flex-1 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer"
+                  className="btn-gold-cta px-4 py-1.5 rounded-lg text-[12.5px] font-bold cursor-pointer"
                 >
                   Save Decree
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing(false)}
-                  className="px-3.5 py-1.5 rounded-full text-[12px] bg-white/5 border border-white/10 text-[#cbb99d] cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg text-[12.5px] text-[#cbb89b] bg-white/5 hover:bg-white/10 cursor-pointer"
                 >
                   Cancel
                 </button>
               </div>
             </form>
-          )}
-
-          <div className="mt-5 w-full space-y-2.5 text-left text-[13px] border-t border-[#d4a44c]/20 pt-4">
-            <div className="flex justify-between">
-              <span className="text-[#a5947a]">Imperial House</span>
-              <span className="text-[#fff4dc] font-medium">{user.clan}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#a5947a]">Current Level</span>
-              <span className="text-[#fff4dc] font-semibold">
-                Lv. {user.level} ({user.xpCurrent.toLocaleString()}/{user.xpTarget.toLocaleString()} XP)
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#a5947a]">Dynasty Standing</span>
-              <span className="text-[#f4c96b] font-semibold">{user.globalRank} Global</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#a5947a]">Active Streak</span>
-              <span className="text-[#fff4dc] font-medium">{user.winStreak}</span>
-            </div>
-            {equippedBadge && (
-              <div className="flex justify-between items-center pt-1">
-                <span className="text-[#a5947a]">Equipped Emblem</span>
-                <span className="inline-flex items-center gap-1.5 text-[#ffe191] font-semibold">
-                  <BadgeEmblem badge={equippedBadge} className="w-5 h-5 shrink-0" />
-                  {equippedBadge.name}
+          ) : (
+            <>
+              <div className="mt-2 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                <h2 className="font-serif-display text-[30px] font-bold text-[#fff4de]">
+                  {profile.name}
+                </h2>
+                <button
+                  onClick={() => {
+                    setDraftName(profile.name);
+                    setDraftTitle(profile.title);
+                    setEditing(true);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-medium text-[#e0c48e] bg-[#211915] border border-[#d4a44c]/25 hover:border-[#e6ba60]/60 cursor-pointer"
+                >
+                  <PencilSimple size={13} weight="bold" /> Edit Title
+                </button>
+                {savedNotice && (
+                  <span className="inline-flex items-center gap-1 text-[11.5px] text-[#5eead4]">
+                    <Check size={14} weight="bold" /> Saved
+                  </span>
+                )}
+              </div>
+              <p className="text-[15px] text-[#e7ca91]">{profile.title}</p>
+              <div className="mt-4 flex flex-wrap justify-center md:justify-start gap-4 text-[13px]">
+                <span className="px-3.5 py-1.5 rounded-xl bg-[#1a1411] border border-[#d4a44c]/20 text-[#efe0c8]">
+                  <strong className="text-[#f5cd73]">{profile.badgesCollected}</strong> Badges
+                </span>
+                <span className="px-3.5 py-1.5 rounded-xl bg-[#1a1411] border border-[#d4a44c]/20 text-[#efe0c8]">
+                  <strong className="text-[#f5cd73]">{profile.honorPoints.toLocaleString()}</strong> Honor
+                </span>
+                <span className="px-3.5 py-1.5 rounded-xl bg-[#1a1411] border border-[#d4a44c]/20 text-[#efe0c8]">
+                  <strong className="text-[#f5cd73]">#1</strong> Realm Rank
                 </span>
               </div>
-            )}
-          </div>
+            </>
+          )}
         </div>
 
-        {/* Pinned Crown Showcase */}
-        <div className="lg:col-span-2 imperial-card rounded-2xl p-6">
-          <CardCornerOrnaments />
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="font-serif-display text-[20px] font-bold text-gold-bright">
-                Imperial Crown Showcase
-              </h3>
-              <p className="text-[12.5px] text-[#b4a38a]">
-                Click any emblem to inspect lore or equip it beside your sovereign name
-              </p>
-            </div>
-            <span className="text-[12px] font-semibold px-3 py-1 rounded-full bg-[#e6ba60]/15 border border-[#e6ba60]/40 text-[#f3ca72]">
-              {user.totalBadges} Total Collected
+        {equippedBadge && (
+          <div
+            onClick={() => onSelectBadge(equippedBadge)}
+            className="shrink-0 rounded-2xl bg-[#191310] border border-[#d4a44c]/30 p-4 text-center cursor-pointer hover:border-[#f0c56b]/70 transition-all"
+          >
+            <span className="text-[10px] uppercase tracking-[0.14em] text-[#c7a461] font-semibold">
+              Equipped Crest
             </span>
+            <div className="w-24 h-24 mx-auto mt-2">
+              <BadgeArtwork badge={equippedBadge} mode={badgeArtMode} />
+            </div>
+            <p className="mt-1.5 text-[13px] font-semibold text-[#fff3da]">
+              {equippedBadge.name}
+            </p>
           </div>
+        )}
+      </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-            {showcaseBadges.map((b) => (
+      <div className="imperial-card rounded-2xl p-5">
+        <h3 className="font-serif-display text-[19px] font-semibold text-[#f8e6c2] mb-4">
+          Featured Mythic &amp; Legendary Emblems
+        </h3>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+          {ALL_BADGES.filter(
+            (b) => b.rarity === 'Mythic' || b.rarity === 'Legendary'
+          )
+            .slice(0, 6)
+            .map((badge) => (
               <button
-                key={b.id}
-                onClick={() => onSelectBadge(b)}
-                className="rounded-xl bg-[#130e0c]/90 hover:bg-[#1e1511] border border-[#d4a44c]/25 hover:border-[#f0c56c]/60 p-4 flex flex-col items-center text-center transition-all cursor-pointer"
+                key={badge.id}
+                onClick={() => onSelectBadge(badge)}
+                className="badge-tile flex flex-col items-center p-3 rounded-xl bg-[#1a1411]/75 border border-[#d4a44c]/18 hover:border-[#d4a44c]/50 cursor-pointer"
               >
-                <BadgeEmblem badge={b} className="w-16 h-16" />
-                <div className="mt-2 text-[13px] font-semibold text-[#fff3dc]">{b.name}</div>
-                <div className="text-[11px] text-[#b4a38a]">{b.rarity}</div>
+                <div className="badge-art w-20 h-20">
+                  <BadgeArtwork badge={badge} mode={badgeArtMode} />
+                </div>
+                <span className="mt-2 text-[11.5px] font-medium text-[#ede0c9] text-center">
+                  {badge.name}
+                </span>
               </button>
             ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function RankingsView({ onBackHome }) {
-  return (
-    <div className="space-y-5">
-      <div>
-        <button
-          onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 text-[12.5px] text-[#d5be97] hover:text-[#ffe7a3] mb-1 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
-        </button>
-        <h2 className="font-serif-display text-[26px] font-bold text-gold-bright">
-          Imperial Court Rankings
-        </h2>
-        <p className="text-[13px] text-[#b4a38a]">
-          Season V Dynasty Leaderboard — updated live across all provinces
-        </p>
-      </div>
-
-      <div className="imperial-card rounded-2xl overflow-hidden">
-        <CardCornerOrnaments />
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#d4a44c]/20 text-[11.5px] uppercase tracking-wider text-[#b69f78]">
-                <th className="py-3.5 px-5">Rank</th>
-                <th className="py-3.5 px-5">Sovereign</th>
-                <th className="py-3.5 px-5">Generation</th>
-                <th className="py-3.5 px-5">Level</th>
-                <th className="py-3.5 px-5">Badges</th>
-                <th className="py-3.5 px-5 text-right">Empire Points</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.06] text-[13.5px]">
-              {LEADERBOARD.map((row) => (
-                <tr
-                  key={row.rank}
-                  className={
-                    row.isCurrentUser
-                      ? 'bg-[#d4a44c]/[0.12]'
-                      : 'hover:bg-white/[0.03] transition-colors'
-                  }
-                >
-                  <td className="py-3.5 px-5 font-bold">
-                    <span
-                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-[12.5px] ${
-                        row.rank === 1
-                          ? 'bg-gradient-to-b from-[#fff0b4] to-[#c78b2a] text-[#1a1107]'
-                          : row.rank === 2
-                          ? 'bg-stone-300/20 text-stone-200 border border-stone-400/40'
-                          : row.rank === 3
-                          ? 'bg-amber-900/40 text-amber-300 border border-amber-500/40'
-                          : 'text-[#b5a389]'
-                      }`}
-                    >
-                      {row.rank}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-5">
-                    <div className="flex items-center gap-3">
-                      {row.avatar ? (
-                        <img
-                          src={row.avatar}
-                          alt={row.name}
-                          className="w-9 h-9 rounded-full object-cover ring-1 ring-[#e8bc60]"
-                        />
-                      ) : (
-                        <div className="w-9 h-9 rounded-full bg-[#241a15] border border-[#d4a44c]/30 flex items-center justify-center text-[13px] font-bold text-[#e6ba60]">
-                          {row.name[0]}
-                        </div>
-                      )}
-                      <div>
-                        <div className="font-semibold text-[#fff5e2] flex items-center gap-1.5">
-                          {row.name}
-                          {row.isCurrentUser && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#e6ba60]/20 text-[#f6d07d]">
-                              YOU
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11.5px] text-[#a5947a]">{row.title}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-5 text-[#d7c6ab]">{row.generation}</td>
-                  <td className="py-3.5 px-5 font-semibold text-[#fff2d9]">Lv. {row.level}</td>
-                  <td className="py-3.5 px-5 text-[#e6ba60] font-semibold">{row.badges}</td>
-                  <td className="py-3.5 px-5 text-right font-bold text-[#fff6e5]">
-                    {row.points}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </div>
     </div>
@@ -430,88 +176,127 @@ export function RankingsView({ onBackHome }) {
 }
 
 export function AchievementsView({
-  onSelectBadge,
-  onBackHome,
-  claimedQuests = [],
+  claimedQuests,
   onClaimQuest,
+  onSelectBadge,
+  badgeArtMode = 'svg',
 }) {
   const milestones = [
-    { id: 'q1', title: 'Daily Imperial Check-In', desc: 'Honor the Golden Dragon Court today to gain instant XP', progress: 100, xp: 450, badge: ALL_BADGES.find((b) => b.id === 'act-daily-player') },
-    { id: 'q2', title: 'Dynasty Completionist', desc: 'Collect at least 1 Mythic badge in 3 categories', progress: 100, xp: 1500, badge: ALL_BADGES.find((b) => b.id === 'gen-5') },
-    { id: 'q3', title: 'Path to Timeless Hero', desc: 'Reach 15,000 Empire Points & 150 Total Badges', progress: 82, xp: 1750, badge: ALL_BADGES.find((b) => b.id === 'rare-timeless-hero') },
-    { id: 'q4', title: 'Lantern Festival Champion', desc: 'Defend your annual Festival title across all six houses', progress: 100, xp: 750, badge: ALL_BADGES.find((b) => b.id === 'spc-festival-champion') },
+    {
+      id: 'quest-dynasty-61',
+      title: 'Grand Collector of the Dynasty',
+      detail: 'Collect all 61 Imperial Badges across Pages 1 & 2',
+      progress: 61,
+      target: 61,
+      reward: '+1,500 XP',
+      xp: 1500,
+      honor: 350,
+      badge: ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0],
+    },
+    {
+      id: 'quest-honor-15k',
+      title: 'Supreme Honor Sovereign',
+      detail: 'Reach 15,000 total Imperial Honor Points',
+      progress: 12450,
+      target: 15000,
+      reward: '+2,000 XP',
+      xp: 2000,
+      honor: 500,
+      badge: ALL_BADGES.find((b) => b.id === 'celestial-ruler') || ALL_BADGES[14],
+    },
+    {
+      id: 'quest-lunar-4',
+      title: 'Festival Guardian',
+      detail: 'Unlock all 4 Lunar & Imperial Event badges',
+      progress: 4,
+      target: 4,
+      reward: '+800 XP',
+      xp: 800,
+      honor: 200,
+      badge: ALL_BADGES.find((b) => b.id === 'new-year-blessing') || ALL_BADGES[18],
+    },
+    {
+      id: 'quest-mentor-5',
+      title: 'Mentor of the Jade Court',
+      detail: 'Guide 5 apprentices to Noble Rank',
+      progress: 5,
+      target: 5,
+      reward: '+950 XP',
+      xp: 950,
+      honor: 250,
+      badge: ALL_BADGES.find((b) => b.id === 'mentor') || ALL_BADGES[30],
+    },
   ];
 
   return (
-    <div className="space-y-5">
-      <div>
-        <button
-          onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 text-[12.5px] text-[#d5be97] hover:text-[#ffe7a3] mb-1 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
-        </button>
-        <h2 className="font-serif-display text-[26px] font-bold text-gold-bright">
-          Imperial Achievements & Quests
-        </h2>
-        <p className="text-[13px] text-[#b4a38a]">
-          Claim completed imperial decrees to advance your Empire Journey XP live
-        </p>
+    <div className="space-y-4">
+      <div className="imperial-card rounded-2xl p-5 flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 className="font-serif-display text-[26px] font-bold text-[#fff4de]">
+            Imperial Achievements
+          </h2>
+          <p className="text-[13px] text-[#bfa98a]">
+            Claim completed dynasty decrees to earn Honor Points and Journey XP
+          </p>
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1b1411] border border-[#d4a44c]/30">
+          <Star size={18} weight="fill" className="text-[#f4c65c]" />
+          <span className="text-[13px] font-semibold text-[#fff3da]">
+            {claimedQuests.length} / {milestones.length} Claimed
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {milestones.map((m) => {
+          const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
+          const isComplete = pct >= 100;
           const isClaimed = claimedQuests.includes(m.id);
-          const canClaim = m.progress >= 100 && !isClaimed;
+
           return (
             <div
               key={m.id}
               className="imperial-card rounded-2xl p-5 flex items-center gap-4"
             >
-              <CardCornerOrnaments />
-              {m.badge && (
-                <button
-                  onClick={() => onSelectBadge(m.badge)}
-                  className="shrink-0 cursor-pointer hover:scale-105 transition-transform"
-                >
-                  <BadgeEmblem badge={m.badge} className="w-16 h-16" />
-                </button>
-              )}
+              <button
+                onClick={() => onSelectBadge(m.badge)}
+                className="w-20 h-20 shrink-0 cursor-pointer transition-transform hover:scale-105"
+              >
+                <BadgeArtwork badge={m.badge} mode={badgeArtMode} />
+              </button>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-semibold text-[15px] text-[#fff4de] truncate">
+                  <h3 className="font-serif-display text-[17px] font-semibold text-[#fff3da] truncate">
                     {m.title}
                   </h3>
-                  <span className="text-[11px] font-semibold text-[#f0c569] shrink-0">
-                    +{m.xp.toLocaleString()} XP
+                  <span className="text-[11px] font-bold text-[#f3ca70] shrink-0">
+                    {m.reward}
                   </span>
                 </div>
-                <p className="text-[12px] text-[#b4a38a] mt-0.5">{m.desc}</p>
-                <div className="mt-3 flex items-center gap-2.5">
-                  <div className="flex-1 h-2 rounded-full bg-[#241b16] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#b87b24] via-[#f1c462] to-[#fff0b3]"
-                      style={{ width: `${m.progress}%` }}
-                    />
-                  </div>
-                  <span className="text-[11.5px] font-semibold text-[#e6d5bc] tabular-nums">
-                    {m.progress}%
-                  </span>
+                <p className="mt-0.5 text-[12px] text-[#b4a186]">{m.detail}</p>
+                <div className="mt-2.5 h-2 rounded-full bg-[#241b16] border border-[#d4a44c]/20 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#b87b24] via-[#f1c462] to-[#fff0b3]"
+                    style={{ width: `${pct}%` }}
+                  />
                 </div>
-                <div className="mt-3">
-                  {canClaim ? (
+                <div className="mt-2 flex items-center justify-between text-[11px] text-[#cbb89b]">
+                  <span>
+                    {m.progress.toLocaleString()} / {m.target.toLocaleString()} ({pct}%)
+                  </span>
+                  {isComplete && !isClaimed ? (
                     <button
-                      onClick={() => onClaimQuest?.(m)}
-                      className="btn-gold-cta px-4 py-1.5 rounded-full text-[11.5px] font-semibold cursor-pointer"
+                      onClick={() => onClaimQuest(m)}
+                      className="btn-gold-cta inline-flex items-center gap-1 px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer"
                     >
-                      Claim +{m.xp.toLocaleString()} XP
+                      <Gift size={13} weight="bold" /> Claim Reward
                     </button>
                   ) : isClaimed ? (
-                    <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-emerald-300">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Reward Claimed
+                    <span className="inline-flex items-center gap-1 text-[#5eead4] font-semibold">
+                      <Check size={13} weight="bold" /> Claimed
                     </span>
                   ) : (
-                    <span className="text-[11.5px] text-[#9b8c76]">In Progress</span>
+                    <span className="text-[#a08d72]">In Progress</span>
                   )}
                 </div>
               </div>
@@ -523,79 +308,79 @@ export function AchievementsView({
   );
 }
 
-export function CommunityView({ onBackHome }) {
-  const [liked, setLiked] = useState({});
-  const posts = [
-    {
-      id: 'p1',
-      author: 'Mei-Ling',
-      role: 'Grand Empress Consort',
-      time: '18m ago',
-      body: 'Congratulations to Emperor Tian on unlocking the Mythic Ultimate Emperor regalia! The Golden Dragon Court celebrates tonight.',
-      likes: 84,
-      comments: 19,
-      badge: '/assets/badges/rare-ultimate-emperor.png',
-    },
-    {
-      id: 'p2',
-      author: 'Shen Wu',
-      role: 'Supreme Duke of Jade',
-      time: '2h ago',
-      body: 'Our 4th Generation House has completed the Lunar Lantern Festival trial. Seeking allies for the upcoming Celestial Achiever summit!',
-      likes: 52,
-      comments: 11,
-      badge: '/assets/badges/spc-festival-champion.png',
-    },
-  ];
+export function RankingsView({ profile }) {
+  const rows = LEADERBOARD.map((row) =>
+    row.isSelf
+      ? {
+          ...row,
+          name: profile.name,
+          title: profile.title,
+          level: profile.level,
+          badges: profile.badgesCollected,
+          honor: profile.honorPoints,
+        }
+      : row
+  );
 
   return (
-    <div className="space-y-5">
-      <div>
-        <button
-          onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 text-[12.5px] text-[#d5be97] hover:text-[#ffe7a3] mb-1 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
-        </button>
-        <h2 className="font-serif-display text-[26px] font-bold text-gold-bright">
-          Imperial Community Hall
-        </h2>
-        <p className="text-[13px] text-[#b4a38a]">
-          Guild proclamations, honors, and diplomatic alliances
-        </p>
+    <div className="imperial-card rounded-2xl overflow-hidden">
+      <div className="p-5 border-b border-[#d4a44c]/20 flex items-center justify-between">
+        <div>
+          <h2 className="font-serif-display text-[25px] font-bold text-[#fff4de]">
+            Imperial Rankings
+          </h2>
+          <p className="text-[12.5px] text-[#bfa98a]">
+            Top sovereigns of the Empire of Chinese by Honor Points
+          </p>
+        </div>
+        <Trophy size={28} weight="duotone" className="text-[#f0c05a]" />
       </div>
 
-      <div className="space-y-4">
-        {posts.map((post) => (
-          <div key={post.id} className="imperial-card rounded-2xl p-5">
-            <CardCornerOrnaments />
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-[#fff4de]">{post.author}</span>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#e6ba60]/15 text-[#f0c569]">
-                    {post.role}
-                  </span>
-                </div>
-                <span className="text-[11px] text-[#8d7d67]">{post.time}</span>
-              </div>
-              <img src={post.badge} alt="" className="w-11 h-11 object-contain" />
+      <div className="divide-y divide-[#d4a44c]/12">
+        {rows.map((row) => (
+          <div
+            key={row.rank}
+            className={`flex items-center gap-4 px-5 py-3.5 transition-colors ${
+              row.isSelf ? 'bg-[#d4a44c]/12' : 'hover:bg-white/[0.02]'
+            }`}
+          >
+            <div
+              className={`w-9 h-9 rounded-full flex items-center justify-center font-serif-display font-bold text-[15px] shrink-0 ${
+                row.rank === 1
+                  ? 'bg-gradient-to-b from-[#ffe494] to-[#c48322] text-[#1a0d05]'
+                  : row.rank === 2
+                  ? 'bg-gradient-to-b from-[#e6ecf5] to-[#8793a6] text-[#151820]'
+                  : row.rank === 3
+                  ? 'bg-gradient-to-b from-[#f0b484] to-[#9b5524] text-[#1a0d05]'
+                  : 'bg-[#211915] text-[#cbb89b] border border-[#d4a44c]/20'
+              }`}
+            >
+              {row.rank}
             </div>
-            <p className="mt-3 text-[13.5px] text-[#dfd1bc] leading-relaxed">{post.body}</p>
-            <div className="mt-4 flex items-center gap-5 text-[12.5px] text-[#b4a38a]">
-              <button
-                onClick={() => setLiked((p) => ({ ...p, [post.id]: !p[post.id] }))}
-                className={`inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                  liked[post.id] ? 'text-rose-400' : 'hover:text-white'
-                }`}
-              >
-                <Heart className={`w-4 h-4 ${liked[post.id] ? 'fill-rose-400' : ''}`} />
-                {post.likes + (liked[post.id] ? 1 : 0)}
-              </button>
-              <span className="inline-flex items-center gap-1.5">
-                <MessageSquare className="w-4 h-4" />
-                {post.comments} Replies
-              </span>
+
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-[14.5px] text-[#fff4de] truncate">
+                  {row.name}
+                </span>
+                {row.isSelf && (
+                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#d4a44c]/25 text-[#ffe191] border border-[#d4a44c]/45">
+                    You
+                  </span>
+                )}
+              </div>
+              <p className="text-[12px] text-[#b4a186] truncate">
+                {row.title} • Lv. {row.level}
+              </p>
+            </div>
+
+            <div className="text-right shrink-0">
+              <div className="text-[14px] font-bold text-[#f5cd73] tabular-nums">
+                {row.honor.toLocaleString()} pts
+              </div>
+              <div className="text-[11px] text-[#a7957c]">
+                {row.badges} Badges
+              </div>
             </div>
           </div>
         ))}
@@ -604,55 +389,223 @@ export function CommunityView({ onBackHome }) {
   );
 }
 
-export function SettingsView({ prefs, onTogglePref, onBackHome }) {
+export function CommunityView({ onSelectBadge, badgeArtMode = 'svg' }) {
+  const [endorsed, setEndorsed] = useState({});
+  const posts = [
+    {
+      id: 'p1',
+      author: 'Empress Mei-Ling',
+      role: 'Celestial Guardian',
+      time: '12m ago',
+      message:
+        'Just unlocked Dragon Legend! The golden mountain pedestal showcase looks incredible.',
+      badge: ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0],
+      baseCount: 42,
+    },
+    {
+      id: 'p2',
+      author: 'General Zhao Wu',
+      role: 'Dragon Vanguard',
+      time: '1h ago',
+      message:
+        'Forming a Jade Court expedition for the Lunar Festival Event badges tonight at 8 PM.',
+      badge: ALL_BADGES.find((b) => b.id === 'lunar-festival') || ALL_BADGES[40],
+      baseCount: 28,
+    },
+    {
+      id: 'p3',
+      author: 'Lady Lin Shu',
+      role: 'Jade Strategist',
+      time: '3h ago',
+      message:
+        'Happy to mentor new nobles working toward their Gen 3 Empire & Mentor badges!',
+      badge: ALL_BADGES.find((b) => b.id === 'mentor') || ALL_BADGES[30],
+      baseCount: 19,
+    },
+  ];
+
   return (
-    <div className="space-y-5 max-w-2xl">
-      <div>
-        <button
-          onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 text-[12.5px] text-[#d5be97] hover:text-[#ffe7a3] mb-1 cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
-        </button>
-        <h2 className="font-serif-display text-[26px] font-bold text-gold-bright">
-          Imperial Settings
-        </h2>
-        <p className="text-[13px] text-[#b4a38a]">
-          Customize your sovereign showcase and live visual effects
-        </p>
+    <div className="space-y-4">
+      <div className="imperial-card rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <h2 className="font-serif-display text-[25px] font-bold text-[#fff4de]">
+            Imperial Court &amp; Community
+          </h2>
+          <p className="text-[13px] text-[#bfa98a]">
+            Recent badge unlocks, expeditions, and decrees across the realm
+          </p>
+        </div>
+        <UsersThree size={28} weight="duotone" className="text-[#f0c05a]" />
       </div>
 
-      <div className="imperial-card rounded-2xl p-6 space-y-5">
-        <CardCornerOrnaments />
-        {[
-          { key: 'embers', icon: Flame, title: 'Ambient Golden Embers', desc: 'Floating imperial golden sparks drifting softly across the realm.' },
-          { key: 'badgeGlow', icon: Sparkles, title: 'Mythic Aura Animations', desc: 'Display radiant golden and crimson ember glows on pinnacle badges.' },
-          { key: 'publicProfile', icon: Eye, title: 'Public Sovereign Profile', desc: 'Allow citizens across the Empire to inspect your badge treasury.' },
-          { key: 'decreesNotif', icon: Bell, title: 'Imperial Decree Alerts', desc: 'Receive instant alerts for rank ascensions and guild honors.' },
-        ].map(({ key, icon: Icon, title, desc }) => (
-          <div key={key} className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <Icon className="w-5 h-5 text-[#e8bc60] mt-0.5 shrink-0" />
-              <div>
-                <div className="text-[14px] font-semibold text-[#fff4de]">{title}</div>
-                <div className="text-[12px] text-[#a5947a]">{desc}</div>
+      <div className="space-y-3">
+        {posts.map((post) => {
+          const isLiked = !!endorsed[post.id];
+          return (
+            <div
+              key={post.id}
+              className="imperial-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-4"
+            >
+              <button
+                onClick={() => onSelectBadge(post.badge)}
+                className="w-20 h-20 shrink-0 cursor-pointer hover:scale-105 transition-transform self-start"
+              >
+                <BadgeArtwork badge={post.badge} mode={badgeArtMode} />
+              </button>
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-[14.5px] text-[#fff4de]">
+                    {post.author}
+                  </span>
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#d4a44c]/15 text-[#f0ca72] border border-[#d4a44c]/30">
+                    {post.role}
+                  </span>
+                  <span className="text-[11px] text-[#8d7d67]">{post.time}</span>
+                </div>
+                <p className="mt-1.5 text-[13.5px] text-[#dfd0b8] leading-relaxed">
+                  {post.message}
+                </p>
+                <div className="mt-2.5 flex items-center gap-3">
+                  <button
+                    onClick={() =>
+                      setEndorsed((prev) => ({
+                        ...prev,
+                        [post.id]: !prev[post.id],
+                      }))
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+                      isLiked
+                        ? 'bg-[#d4a44c]/25 border-[#f0c56b] text-[#ffe5a0]'
+                        : 'bg-[#1a1411] border-[#d4a44c]/20 text-[#cbb89b] hover:border-[#d4a44c]/50'
+                    }`}
+                  >
+                    <Flame size={14} weight="fill" className="text-[#f59e0b]" />
+                    <span>Salute ({post.baseCount + (isLiked ? 1 : 0)})</span>
+                  </button>
+                  <button
+                    onClick={() => onSelectBadge(post.badge)}
+                    className="text-[11.5px] text-[#e6ba60] hover:underline cursor-pointer"
+                  >
+                    Inspect {post.badge.name} →
+                  </button>
+                </div>
               </div>
             </div>
-            <button
-              onClick={() => onTogglePref(key)}
-              className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                prefs[key] ? 'bg-[#dba442]' : 'bg-[#2c231e]'
-              }`}
-              aria-pressed={prefs[key]}
-            >
-              <span
-                className={`block w-5 h-5 rounded-full bg-[#fff8e8] shadow transition-transform ${
-                  prefs[key] ? 'translate-x-5' : 'translate-x-0'
-                }`}
-              />
-            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function SettingsView({ prefs, onTogglePref, onSetArtMode }) {
+  const toggleItems = [
+    {
+      key: 'publicShowcase',
+      label: 'Public Sovereign Showcase',
+      desc: 'Allow other members to inspect your equipped crest and honor rank',
+      icon: ShieldCheck,
+    },
+    {
+      key: 'unlockAlerts',
+      label: 'Imperial Decree Alerts',
+      desc: 'Receive live notifications when seasonal or mythic badges unlock',
+      icon: Sparkle,
+    },
+    {
+      key: 'emberEffects',
+      label: 'Golden Ember Glow Effects',
+      desc: 'Display floating lantern embers and radiant hover auras',
+      icon: Flame,
+    },
+  ];
+
+  return (
+    <div className="imperial-card rounded-2xl p-6 space-y-5">
+      <div className="flex items-center justify-between border-b border-[#d4a44c]/20 pb-4">
+        <div>
+          <h2 className="font-serif-display text-[25px] font-bold text-[#fff4de]">
+            Realm Settings
+          </h2>
+          <p className="text-[13px] text-[#bfa98a]">
+            Customize badge rendering style and Imperial Badge System preferences
+          </p>
+        </div>
+        <GearSix size={26} weight="duotone" className="text-[#f0c05a]" />
+      </div>
+
+      {/* Badge Artwork Style Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-[#191310] border border-[#d4a44c]/25">
+        <div className="flex items-start gap-3">
+          <PaintBrush size={20} weight="duotone" className="text-[#f0c05a] mt-0.5 shrink-0" />
+          <div>
+            <div className="text-[14px] font-semibold text-[#fff4de]">
+              Collectible Badge Art Engine
+            </div>
+            <div className="text-[12px] text-[#aa977c]">
+              Bespoke hand-crafted MMORPG Vector SVGs (dragons, emperors, phoenixes) or painted illustrations
+            </div>
           </div>
-        ))}
+        </div>
+        <div className="inline-flex rounded-lg bg-[#110c0a] border border-[#d4a44c]/30 p-1 shrink-0">
+          <button
+            onClick={() => onSetArtMode('svg')}
+            className={`px-3 py-1.5 rounded-md text-[12px] font-semibold transition-all cursor-pointer ${
+              (prefs.badgeArtMode || 'svg') === 'svg'
+                ? 'bg-gradient-to-b from-[#f3cf78] to-[#b5731a] text-[#1a0d05]'
+                : 'text-[#c7b497] hover:text-white'
+            }`}
+          >
+            Custom Vector SVGs
+          </button>
+          <button
+            onClick={() => onSetArtMode('raster')}
+            className={`px-3 py-1.5 rounded-md text-[12px] font-semibold transition-all cursor-pointer ${
+              prefs.badgeArtMode === 'raster'
+                ? 'bg-gradient-to-b from-[#f3cf78] to-[#b5731a] text-[#1a0d05]'
+                : 'text-[#c7b497] hover:text-white'
+            }`}
+          >
+            Painted Art
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {toggleItems.map(({ key, label, desc, icon: Icon }) => {
+          const on = !!prefs[key];
+          return (
+            <div
+              key={key}
+              className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#191310] border border-[#d4a44c]/18"
+            >
+              <div className="flex items-start gap-3">
+                <Icon size={20} weight="duotone" className="text-[#ebb95c] mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-[14px] font-semibold text-[#fff4de]">
+                    {label}
+                  </div>
+                  <div className="text-[12px] text-[#aa977c]">{desc}</div>
+                </div>
+              </div>
+              <button
+                onClick={() => onTogglePref(key)}
+                className={`w-12 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                  on
+                    ? 'bg-gradient-to-r from-[#c48322] to-[#f4cb70]'
+                    : 'bg-[#2c2420] border border-white/10'
+                }`}
+                aria-pressed={on}
+              >
+                <span
+                  className={`block w-5 h-5 rounded-full bg-[#120d0b] shadow transition-transform ${
+                    on ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
