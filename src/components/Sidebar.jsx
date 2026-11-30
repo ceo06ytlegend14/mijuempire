@@ -20,7 +20,7 @@ import { USER_PROFILE } from '../data/badgesData';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: House },
-  { id: 'arena', label: 'Dragon Trials', icon: GameController, isNew: true },
+  { id: 'ancient-games', label: 'Ancient Games', icon: GameController, isNew: true },
   { id: 'profile', label: 'Profile', icon: UserCircle },
   { id: 'badges', label: 'Badges', icon: Trophy },
   { id: 'achievements', label: 'Achievements', icon: Star },

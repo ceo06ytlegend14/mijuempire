@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Sparkle } from './components/PhosphorIcons';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
@@ -8,7 +8,12 @@ import PromoCard from './components/PromoCard';
 import BadgeLibraryView from './components/BadgeLibraryView';
 import BadgeDetailView from './components/BadgeDetailView';
 import ShareCardModal from './components/ShareCardModal';
-import ImperialArenaGame from './components/ImperialArenaGame';
+import ImperialDragonOverlay, { DRAGON_SKINS } from './components/ImperialDragonOverlay';
+import DragonShrineModal from './components/DragonShrineModal';
+import SkyLanternsOverlay from './components/SkyLanternsOverlay';
+import DailyRetentionModal from './components/DailyRetentionModal';
+import DailyDecreesStrip from './components/DailyDecreesStrip';
+import AncientGamesHub from './components/AncientGamesHub';
 import {
   ProfileView,
   AchievementsView,
@@ -23,15 +28,20 @@ import {
   USER_PROFILE,
 } from './data/badgesData';
 import {
-  DEFAULT_ARENA_STATS,
-  buildLiveAchievements,
-} from './data/achievementsData';
-import {
   playChime,
   playEquipGong,
   playUnlockFanfare,
   playSealClick,
 } from './utils/imperialAudio';
+
+const RARITY_DRAGON_COLORS = {
+  Mythic: '#ff6448',
+  Legendary: '#ffd86b',
+  Epic: '#c78cff',
+  Rare: '#6ec4ff',
+  Uncommon: '#5eead4',
+  Common: '#f3d28c',
+};
 
 const STORAGE_KEY = 'empire-of-chinese-state-v4';
 
@@ -83,16 +93,59 @@ export default function App() {
   const [claimedQuests, setClaimedQuests] = useState(
     saved?.claimedQuests || []
   );
-  const [arenaStats, setArenaStats] = useState({
-    ...DEFAULT_ARENA_STATS,
-    ...(saved?.arenaStats || {}),
+  const [dragonSummons, setDragonSummons] = useState(
+    saved?.dragonSummons || 1
+  );
+  const [dragonSkin, setDragonSkin] = useState(saved?.dragonSkin || 'gold');
+  const [unlockedDragonSkins, setUnlockedDragonSkins] = useState(
+    saved?.unlockedDragonSkins || ['gold', 'jade']
+  );
+  const [lastDailyBlessingDate, setLastDailyBlessingDate] = useState(
+    saved?.lastDailyBlessingDate || ''
+  );
+  const [freeWishTokens, setFreeWishTokens] = useState(
+    saved?.freeWishTokens || 0
+  );
+  const [ancientWins, setAncientWins] = useState(saved?.ancientWins || 0);
+
+  // Daily Login Streak, Check-In, Fortune Wheel & Auto-Resetting Daily Decrees
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const [dailyState, setDailyState] = useState(() => {
+    const d = saved?.dailyState;
+    if (d && d.date === todayKey) return d;
+    // Preserve consecutive login streak across days!
+    const prevDate = d?.lastCheckInDate;
+    let nextStreak = d?.streakDays || 0;
+    if (prevDate) {
+      const diffDays = Math.round(
+        (new Date(todayKey).getTime() - new Date(prevDate).getTime()) / 86400000
+      );
+      if (diffDays > 1) nextStreak = 0; // Streak reset if missed a full day
+    }
+    return {
+      date: todayKey,
+      streakDays: nextStreak,
+      lastCheckInDate: prevDate || '',
+      checkedInToday: prevDate === todayKey,
+      freeSpins: 1,
+      lanternsToday: 0,
+      badgesViewedToday: 0,
+      wishesToday: 0,
+      claimedDecrees: [],
+    };
   });
+
+  const [dailyModalTab, setDailyModalTab] = useState(null); // null | 'checkin' | 'wheel'
+  const [shrineOpen, setShrineOpen] = useState(false);
+  const [lanternBurstId, setLanternBurstId] = useState(0);
+  const [dragonEvent, setDragonEvent] = useState(null);
   const [prefs, setPrefs] = useState({
     publicShowcase: true,
     unlockAlerts: true,
     emberEffects: true,
     soundEffects: true,
     badgeArtMode: 'raster',
+    dragonMode: 'play',
     ...(saved?.prefs || {}),
   });
   const [notifications, setNotifications] = useState(NOTIFICATIONS);
@@ -108,33 +161,456 @@ export default function App() {
           trackedBadges,
           badgeProgress,
           claimedQuests,
-          arenaStats,
+          dragonSummons,
+          dragonSkin,
+          unlockedDragonSkins,
+          lastDailyBlessingDate,
+          freeWishTokens,
+          ancientWins,
+          dailyState,
           prefs,
         })
       );
     } catch {
       // ignore storage quota errors
     }
-  }, [profile, equippedBadgeId, trackedBadges, badgeProgress, claimedQuests, arenaStats, prefs]);
+  }, [
+    profile,
+    equippedBadgeId,
+    trackedBadges,
+    badgeProgress,
+    claimedQuests,
+    dragonSummons,
+    dragonSkin,
+    unlockedDragonSkins,
+    lastDailyBlessingDate,
+    freeWishTokens,
+    ancientWins,
+    dailyState,
+    prefs,
+  ]);
 
-  const liveAchievements = useMemo(
-    () =>
-      buildLiveAchievements({
-        arenaStats,
-        profile,
-        badgeProgress,
-        allBadges: ALL_BADGES,
-      }),
-    [arenaStats, profile, badgeProgress]
+  const freeDailyAvailable = lastDailyBlessingDate !== todayKey;
+
+  const dailyDecrees = useMemo(
+    () => [
+      {
+        id: 'decree-checkin',
+        title: 'Claim Daily Tribute',
+        progress: dailyState.checkedInToday ? 1 : 0,
+        target: 1,
+        rewardLabel: '+250 Pts & +1 Spin',
+        pts: 250,
+        xp: 180,
+        bonusSpin: 1,
+      },
+      {
+        id: 'decree-lanterns',
+        title: 'Catch 2 Sky Lanterns',
+        progress: Math.min(2, dailyState.lanternsToday || 0),
+        target: 2,
+        rewardLabel: '+350 Pts & +250 XP',
+        pts: 350,
+        xp: 250,
+      },
+      {
+        id: 'decree-explore',
+        title: 'Inspect 3 Badges or Wish',
+        progress: Math.min(
+          3,
+          (dailyState.badgesViewedToday || 0) + (dailyState.wishesToday || 0) * 3
+        ),
+        target: 3,
+        rewardLabel: '+450 Pts & Badge +20%',
+        pts: 450,
+        xp: 300,
+        badgeBoost: 20,
+      },
+    ],
+    [dailyState]
   );
 
-  const unclaimedAchievementsCount = useMemo(
-    () =>
-      liveAchievements.filter(
-        (a) => a.isComplete && !claimedQuests.includes(a.id)
-      ).length,
-    [liveAchievements, claimedQuests]
-  );
+  const dailyAlertCount =
+    (dailyState.checkedInToday ? 0 : 1) +
+    (dailyState.freeSpins > 0 ? 1 : 0) +
+    dailyDecrees.filter(
+      (q) => q.progress >= q.target && !(dailyState.claimedDecrees || []).includes(q.id)
+    ).length;
+
+  const unclaimedAchievementsCount = useMemo(() => {
+    const unlockedCount = ALL_BADGES.filter(
+      (b) => (badgeProgress[b.id] ?? 100) >= 100
+    ).length;
+    const readyIds = [];
+    if (dragonSummons >= 5) readyIds.push('quest-dragon-spirit');
+    if (unlockedCount >= 55) readyIds.push('quest-dynasty-61');
+    if ((profile.empirePointsRaw ?? 12540) >= 15000) readyIds.push('quest-honor-15k');
+    readyIds.push('quest-lunar-4');
+    return readyIds.filter((id) => !claimedQuests.includes(id)).length;
+  }, [dragonSummons, badgeProgress, profile.empirePointsRaw, claimedQuests]);
+
+  const dragonMode = prefs.dragonMode || 'play';
+
+  const triggerDragon = useCallback((type, opts = {}) => {
+    setDragonEvent({
+      id: Date.now() + Math.random(),
+      type,
+      ...opts,
+    });
+  }, []);
+
+  const handleDragonInteract = useCallback(() => {
+    setDragonSummons((n) => n + 1);
+  }, []);
+
+  const handleSummonDragon = () => {
+    if (dragonMode === 'off') {
+      setPrefs((prev) => ({ ...prev, dragonMode: 'play' }));
+    }
+    setDragonSummons((n) => n + 1);
+    triggerDragon('intro', {
+      x: window.innerWidth * 0.52,
+      y: window.innerHeight * 0.42,
+      color: '#ffd86b',
+    });
+    showToast('Imperial Golden Dragon summoned across the Palace!');
+  };
+
+  const handleCycleDragonMode = () => {
+    const order = ['play', 'click', 'off'];
+    const next = order[(order.indexOf(dragonMode) + 1) % order.length];
+    setPrefs((prev) => ({ ...prev, dragonMode: next }));
+    playSealClick(soundOn);
+    if (next === 'play') {
+      showToast('Dragon Mode: LIVE PLAY — roaming & playing over your UI!');
+    } else if (next === 'click') {
+      showToast('Dragon Mode: ON CLICK — swoops in as a live intro when you click!');
+    } else {
+      showToast('Dragon Overlay paused.');
+    }
+  };
+
+  const handleSelectDragonSkin = (skinId) => {
+    const meta = DRAGON_SKINS[skinId];
+    if (!meta) return;
+    setDragonSkin(skinId);
+    if (dragonMode === 'off') {
+      setPrefs((prev) => ({ ...prev, dragonMode: 'play' }));
+    }
+    playEquipGong(soundOn);
+    triggerDragon('celebrate', {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.44,
+      color: meta.ringColor,
+    });
+    showToast(`Dragon transformed into ${meta.name}!`);
+  };
+
+  const handleUnlockDragonSkin = (skinId, cost) => {
+    const meta = DRAGON_SKINS[skinId];
+    if (!meta || unlockedDragonSkins.includes(skinId)) return;
+    if ((profile.empirePointsRaw ?? 0) < cost) return;
+    awardXpAndPoints(250, -cost, 0);
+    setUnlockedDragonSkins((prev) => [...prev, skinId]);
+    setDragonSkin(skinId);
+    playUnlockFanfare(soundOn);
+    triggerDragon('celebrate', {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.44,
+      color: meta.ringColor,
+    });
+    showToast(`Unlocked & Equipped ${meta.name} Dragon Form!`);
+  };
+
+  const handleReleaseLanterns = () => {
+    playChime(soundOn);
+    if (!prefs.emberEffects) {
+      setPrefs((prev) => ({ ...prev, emberEffects: true }));
+    }
+    setLanternBurstId((n) => n + 1);
+    triggerDragon('intro', {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.4,
+      color: DRAGON_SKINS[dragonSkin]?.ringColor || '#ffd86b',
+    });
+    showToast('Imperial Sky Lanterns released! Click drifting lanterns for Empire Points!');
+  };
+
+  const handleCatchLantern = (lantern) => {
+    playUnlockFanfare(soundOn);
+    awardXpAndPoints(lantern.xp || 100, lantern.bonus || 120, 0);
+    setDragonSummons((n) => n + 1);
+    setDailyState((prev) => ({
+      ...prev,
+      lanternsToday: (prev.lanternsToday || 0) + 1,
+    }));
+    triggerDragon('click', {
+      x: lantern.x,
+      y: lantern.y,
+      color: '#ff9c38',
+    });
+    showToast(`🏮 “${lantern.text}” (+${lantern.bonus} Pts, +${lantern.xp} XP)`);
+  };
+
+  /** Helper: Boost the next locked/in-progress badge and unlock it if reaching 100% */
+  const boostNextLockedBadge = (amount) => {
+    const locked = ALL_BADGES.find((b) => (badgeProgress[b.id] ?? 100) < 100);
+    if (!locked || !amount) return null;
+    const current = badgeProgress[locked.id] ?? 100;
+    const next = Math.min(100, current + amount);
+    setBadgeProgress((prev) => ({ ...prev, [locked.id]: next }));
+    if (next >= 100) {
+      const bonusXp = locked.xp ?? 650;
+      awardXpAndPoints(bonusXp, 300, 1);
+      return { badge: locked, unlocked: true, next, bonusXp };
+    }
+    return { badge: locked, unlocked: false, next };
+  };
+
+  const handleClaimDailyCheckIn = (dayReward) => {
+    if (dailyState.checkedInToday || !dayReward) return;
+    playUnlockFanfare(soundOn);
+    awardXpAndPoints(dayReward.xp || 200, dayReward.pts || 300, 0);
+    if (dayReward.freeWish) {
+      setFreeWishTokens((n) => n + dayReward.freeWish);
+    }
+    if (dayReward.lanterns) {
+      setLanternBurstId((n) => n + 1);
+    }
+    const boostRes = dayReward.badgeBoost
+      ? boostNextLockedBadge(dayReward.badgeBoost)
+      : null;
+
+    setDailyState((prev) => ({
+      ...prev,
+      streakDays: (prev.streakDays || 0) + 1,
+      lastCheckInDate: todayKey,
+      checkedInToday: true,
+    }));
+
+    triggerDragon('celebrate', {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.44,
+      color: '#ffd86b',
+    });
+
+    if (boostRes?.unlocked) {
+      showToast(
+        `Day ${dayReward.day} Tribute Claimed & UNLOCKED “${boostRes.badge.name}”!`
+      );
+    } else if (boostRes) {
+      showToast(
+        `Day ${dayReward.day} Tribute! ${dayReward.reward} & “${boostRes.badge.name}” now ${boostRes.next}%!`
+      );
+    } else {
+      showToast(`Day ${dayReward.day} Dynasty Tribute Claimed: ${dayReward.reward} (${dayReward.sub})!`);
+    }
+  };
+
+  const handleSpinWheelResult = (segment, costPts) => {
+    if (!segment) return null;
+    if (costPts === 0) {
+      setDailyState((prev) => ({
+        ...prev,
+        freeSpins: Math.max(0, (prev.freeSpins || 0) - 1),
+      }));
+    } else {
+      awardXpAndPoints(0, -costPts, 0);
+    }
+
+    awardXpAndPoints(segment.xp || 150, segment.pts || 0, 0);
+    if (segment.freeWish) {
+      setFreeWishTokens((n) => n + segment.freeWish);
+    }
+    if (segment.lanterns) {
+      setLanternBurstId((n) => n + 1);
+    }
+    const boostRes = segment.badgeBoost
+      ? boostNextLockedBadge(segment.badgeBoost)
+      : null;
+
+    playUnlockFanfare(soundOn);
+    triggerDragon('celebrate', {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.46,
+      color: segment.accent || '#ffd86b',
+    });
+
+    if (boostRes?.unlocked) {
+      return {
+        icon: segment.icon,
+        title: `Unlocked “${boostRes.badge.name}”!`,
+        detail: `Wheel of Destiny completed all trials for ${boostRes.badge.name} (+${boostRes.bonusXp} XP)!`,
+      };
+    }
+    if (boostRes) {
+      return {
+        icon: segment.icon,
+        title: `${boostRes.badge.name} +${segment.badgeBoost}%!`,
+        detail: `Progress surged to ${boostRes.next}% (+${segment.xp} XP)!`,
+      };
+    }
+    return {
+      icon: segment.icon,
+      title: segment.label,
+      detail: segment.lanterns
+        ? 'Released 6 Sky Lanterns across the Palace +250 Pts & +200 XP!'
+        : segment.freeWish
+        ? 'Added +1 Free Dragon Shrine Wish Token & +250 XP!'
+        : `Credited directly to your Sovereign Account (+${segment.xp} XP)!`,
+    };
+  };
+
+  const handleClaimDailyDecree = (decree) => {
+    if (!decree || (dailyState.claimedDecrees || []).includes(decree.id)) return;
+    playUnlockFanfare(soundOn);
+    awardXpAndPoints(decree.xp || 200, decree.pts || 250, 0);
+    if (decree.badgeBoost) boostNextLockedBadge(decree.badgeBoost);
+
+    setDailyState((prev) => ({
+      ...prev,
+      freeSpins: (prev.freeSpins || 0) + (decree.bonusSpin || 0),
+      claimedDecrees: [...(prev.claimedDecrees || []), decree.id],
+    }));
+
+    triggerDragon('celebrate', {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.44,
+      color: '#ffd86b',
+    });
+    showToast(`Daily Decree Complete: ${decree.rewardLabel}!`);
+  };
+
+  const handleWinAncientGame = (result) => {
+    if (!result) return;
+    setAncientWins((n) => n + 1);
+
+    const levelGain = result.levelGain || 1;
+    // Guarantee +levelGain Sovereign Levels + bonus XP & Empire Points on every Ancient Game victory!
+    setProfile((prev) => {
+      const nextLevel = (prev.level ?? 32) + levelGain;
+      const nextTarget = (prev.xpTarget ?? 5000) + levelGain * 500;
+      const nextXp = Math.min(nextTarget - 100, (prev.xpCurrent ?? 0) + (result.xp || 300));
+      const nextRaw = (prev.empirePointsRaw ?? 12540) + (result.pts || 400);
+      return {
+        ...prev,
+        level: nextLevel,
+        xpCurrent: nextXp,
+        xpTarget: nextTarget,
+        empirePointsRaw: nextRaw,
+        empirePoints: `${(nextRaw / 1000).toFixed(1)}K`,
+      };
+    });
+
+    const boostRes = result.badgeBoost ? boostNextLockedBadge(result.badgeBoost) : null;
+    triggerDragon('celebrate', {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.44,
+      color: DRAGON_SKINS[dragonSkin]?.ringColor || '#ffd86b',
+    });
+
+    if (boostRes?.unlocked) {
+      showToast(
+        `LEVEL UP (+${levelGain})! ${result.game} Victory: +${result.pts} Pts & UNLOCKED “${boostRes.badge.name}”!`
+      );
+    } else if (boostRes) {
+      showToast(
+        `LEVEL UP (+${levelGain})! ${result.game}: +${result.pts} Pts & “${boostRes.badge.name}” now ${boostRes.next}%!`
+      );
+    } else {
+      showToast(`LEVEL UP (+${levelGain})! ${result.game} Victory: +${result.pts} Empire Points!`);
+    }
+  };
+
+  const handlePerformWish = (isFree) => {
+    if (isFree) {
+      if (freeDailyAvailable) {
+        setLastDailyBlessingDate(todayKey);
+      } else if (freeWishTokens > 0) {
+        setFreeWishTokens((n) => Math.max(0, n - 1));
+      }
+    } else {
+      awardXpAndPoints(0, -500, 0);
+    }
+
+    setDailyState((prev) => ({
+      ...prev,
+      wishesToday: (prev.wishesToday || 0) + 1,
+    }));
+
+    setDragonSummons((n) => n + 1);
+    triggerDragon('celebrate', {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.46,
+      color: DRAGON_SKINS[dragonSkin]?.ringColor || '#ffd86b',
+    });
+
+    const lockedSkins = Object.keys(DRAGON_SKINS).filter(
+      (id) => !unlockedDragonSkins.includes(id)
+    );
+    const lockedBadges = ALL_BADGES.filter(
+      (b) => (badgeProgress[b.id] ?? 100) < 100
+    );
+
+    const roll = Math.random();
+
+    // 1. Rare Elemental Dragon Skin Unlock (22% chance if any locked skins remain!)
+    if (lockedSkins.length > 0 && roll < 0.22) {
+      const wonSkinId = lockedSkins[Math.floor(Math.random() * lockedSkins.length)];
+      const meta = DRAGON_SKINS[wonSkinId];
+      setUnlockedDragonSkins((prev) => [...prev, wonSkinId]);
+      setDragonSkin(wonSkinId);
+      awardXpAndPoints(450, 200, 0);
+      playUnlockFanfare(soundOn);
+      return {
+        rarityLabel: 'MYTHIC DRAGON FORM',
+        title: `${meta.name} Awakened!`,
+        detail: `Unlocked & transformed your live flying Dragon into ${meta.subtitle} (+450 XP)!`,
+        skinSwatch: meta.swatch,
+      };
+    }
+
+    // 2. Locked Badge Trial Boost / Instant Unlock (55% chance if locked badges remain!)
+    if (lockedBadges.length > 0 && roll < 0.78) {
+      const target = lockedBadges[Math.floor(Math.random() * lockedBadges.length)];
+      const current = badgeProgress[target.id] ?? 100;
+      const boost = 35 + Math.floor(Math.random() * 25);
+      const next = Math.min(100, current + boost);
+      setBadgeProgress((prev) => ({ ...prev, [target.id]: next }));
+
+      if (next >= 100) {
+        const bonusXp = target.xp ?? 650;
+        awardXpAndPoints(bonusXp, 350, 1);
+        playUnlockFanfare(soundOn);
+        return {
+          rarityLabel: 'LEGENDARY BADGE UNLOCKED',
+          title: `${target.name} Claimed!`,
+          detail: `Your Dragon Wish completed all trials for “${target.name}” (+${bonusXp} XP & +350 Pts)!`,
+          badge: target,
+        };
+      }
+
+      awardXpAndPoints(280, 180, 0);
+      playChime(soundOn);
+      return {
+        rarityLabel: 'IMPERIAL SEAL BOOST',
+        title: `${target.name} +${boost}%`,
+        detail: `Dragon energy surged into “${target.name}” (now ${next}% complete) +280 XP & +180 Pts!`,
+        badge: target,
+      };
+    }
+
+    // 3. Imperial Dynasty Treasury Jackpot!
+    const jackpotPts = 750 + Math.floor(Math.random() * 650);
+    const jackpotXp = 500 + Math.floor(Math.random() * 400);
+    awardXpAndPoints(jackpotXp, jackpotPts, 0);
+    playUnlockFanfare(soundOn);
+    return {
+      rarityLabel: 'SOVEREIGN TREASURY JACKPOT',
+      title: `+${jackpotPts.toLocaleString()} Empire Points!`,
+      detail: `The Golden Dragon opened the Imperial Vault and bestowed +${jackpotXp} Journey XP!`,
+    };
+  };
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -173,10 +649,20 @@ export default function App() {
 
   const handleOpenBadgeDetail = (badge) => {
     if (!badge) return;
+    const canonicalBadge = ALL_BADGES.find((b) => b.id === badge.id) || badge;
     playChime(soundOn);
-    setDetailBadge(badge);
+    setDetailBadge(canonicalBadge);
     setActiveTab('badge-detail');
+    setDailyState((prev) => ({
+      ...prev,
+      badgesViewedToday: (prev.badgesViewedToday || 0) + 1,
+    }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    triggerDragon('intro', {
+      x: window.innerWidth * 0.42,
+      y: window.innerHeight * 0.46,
+      color: RARITY_DRAGON_COLORS[canonicalBadge.rarity] || '#ffd86b',
+    });
   };
 
   const handleOpenDragonLegendPage3 = () => {
@@ -186,11 +672,21 @@ export default function App() {
     setDetailBadge(dragonLegend);
     setActiveTab('badge-detail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    triggerDragon('intro', {
+      x: window.innerWidth * 0.42,
+      y: window.innerHeight * 0.46,
+      color: '#ffd86b',
+    });
   };
 
   const handleEquipBadge = (badge) => {
     playEquipGong(soundOn);
     setEquippedBadgeId(badge.id);
+    triggerDragon('celebrate', {
+      x: window.innerWidth * 0.45,
+      y: window.innerHeight * 0.45,
+      color: RARITY_DRAGON_COLORS[badge.rarity] || '#ffd86b',
+    });
     showToast(`Equipped “${badge.name}” as your Imperial Crest!`);
   };
 
@@ -205,6 +701,11 @@ export default function App() {
       playUnlockFanfare(soundOn);
       const rewardXp = badge.xp ?? 650;
       awardXpAndPoints(rewardXp, Math.round(rewardXp * 0.4), 1);
+      triggerDragon('celebrate', {
+        x: window.innerWidth * 0.45,
+        y: window.innerHeight * 0.44,
+        color: RARITY_DRAGON_COLORS[badge.rarity] || '#ffd86b',
+      });
       setNotifications((prev) => [
         {
           id: `unlock-${badge.id}-${Date.now()}`,
@@ -253,6 +754,11 @@ export default function App() {
   const handleClaimQuest = (quest) => {
     if (!quest || claimedQuests.includes(quest.id)) return;
     playUnlockFanfare(soundOn);
+    triggerDragon('celebrate', {
+      x: window.innerWidth * 0.5,
+      y: window.innerHeight * 0.44,
+      color: '#ffd86b',
+    });
     setClaimedQuests((prev) => [...prev, quest.id]);
     awardXpAndPoints(quest.xp, quest.honor ?? 250, 0);
 
@@ -290,57 +796,6 @@ export default function App() {
     }
 
     showToast(`Claimed ${quest.reward} & +${quest.honor} Empire Points!`);
-  };
-
-  const handleCompleteArenaRun = (summary) => {
-    if (!summary) return;
-    awardXpAndPoints(summary.earnedXp, summary.earnedPoints, 0);
-
-    setArenaStats((prev) => ({
-      totalSlain: (prev.totalSlain || 0) + (summary.slain || 0),
-      bossesSlain: (prev.bossesSlain || 0) + (summary.bossesSlain || 0),
-      bestWave: Math.max(prev.bestWave || 0, summary.wave || 1),
-      bestScore: Math.max(prev.bestScore || 0, summary.score || 0),
-      maxCombo: Math.max(prev.maxCombo || 0, summary.maxCombo || 0),
-      relicsCollected: (prev.relicsCollected || 0) + (summary.relics?.length || 0),
-      shrinesFound: (prev.shrinesFound || 0) + (summary.shrinesFound || 0),
-      ultimatesUsed: (prev.ultimatesUsed || 0) + (summary.ultimatesUsed || 0),
-      runsCompleted: (prev.runsCompleted || 0) + 1,
-    }));
-
-    // Advance the next locked/in-progress badge directly from Dragon Trials gameplay!
-    const lockedBadge = ALL_BADGES.find((b) => (badgeProgress[b.id] ?? 100) < 100);
-    if (lockedBadge && summary.trialBoost > 0) {
-      const current = badgeProgress[lockedBadge.id] ?? 100;
-      const next = Math.min(100, current + summary.trialBoost);
-      setBadgeProgress((prev) => ({ ...prev, [lockedBadge.id]: next }));
-      if (next >= 100) {
-        playUnlockFanfare(soundOn);
-        const rewardXp = lockedBadge.xp ?? 650;
-        awardXpAndPoints(rewardXp, Math.round(rewardXp * 0.4), 1);
-        setNotifications((prev) => [
-          {
-            id: `arena-unlock-${lockedBadge.id}-${Date.now()}`,
-            title: `${lockedBadge.name} Unlocked in Arena!`,
-            detail: `Earned in Dragon Trials (+${rewardXp} bonus XP).`,
-            time: 'Just now',
-            unread: true,
-            badgeImage: lockedBadge.image,
-          },
-          ...prev,
-        ]);
-        showToast(`Dragon Trials Unlock! “${lockedBadge.name}” unlocked (+${rewardXp} XP)!`);
-        return;
-      }
-      showToast(
-        `Dragon Trials: +${summary.earnedPoints} Pts & “${lockedBadge.name}” now ${next}%!`
-      );
-      return;
-    }
-
-    showToast(
-      `Dragon Trials Complete! +${summary.earnedXp} XP & +${summary.earnedPoints} Empire Points!`
-    );
   };
 
   const handleUpdateProfile = (patch) => {
@@ -402,6 +857,21 @@ export default function App() {
       badgeArtMode={badgeArtMode}
       soundEnabled={soundOn}
       onToggleSound={() => handleTogglePref('soundEffects')}
+      dragonMode={dragonMode}
+      dragonSkinSwatch={DRAGON_SKINS[dragonSkin]?.swatch}
+      onCycleDragonMode={handleCycleDragonMode}
+      onSummonDragon={handleSummonDragon}
+      onOpenShrine={() => {
+        playChime(soundOn);
+        setShrineOpen(true);
+      }}
+      freeDailyAvailable={freeDailyAvailable || freeWishTokens > 0}
+      streakDays={Math.max(1, dailyState.streakDays || 1)}
+      dailyAlertCount={dailyAlertCount}
+      onOpenDailyHub={() => {
+        playChime(soundOn);
+        setDailyModalTab(dailyState.checkedInToday ? 'wheel' : 'checkin');
+      }}
       searchPlaceholder={placeholder}
     />
   );
@@ -426,13 +896,36 @@ export default function App() {
           <>
             <HeroBanner
               onExploreBadges={() => handleSelectTab('badges')}
-              onPlayArena={() => handleSelectTab('arena')}
+              onSummonDragon={handleSummonDragon}
+              onOpenShrine={() => {
+                playChime(soundOn);
+                setShrineOpen(true);
+              }}
+              freeDailyAvailable={freeDailyAvailable}
               topBar={renderTopBar(true, 'Search badges, ranks...')}
               profile={profile}
               showEmbers={prefs.emberEffects}
             />
 
             <main className="relative z-10 flex-1 px-4 sm:px-6 lg:px-7 pb-8 -mt-4 max-w-[1440px] w-full mx-auto">
+              {/* Compact Daily Streak, 3 Auto-Tracking Decrees & Quick Check-In / Wheel Strip */}
+              <DailyDecreesStrip
+                streakDays={Math.max(1, dailyState.streakDays || 1)}
+                checkedInToday={dailyState.checkedInToday}
+                freeSpins={dailyState.freeSpins || 0}
+                dailyDecrees={dailyDecrees}
+                claimedDecreeIds={dailyState.claimedDecrees || []}
+                onClaimDecree={handleClaimDailyDecree}
+                onOpenCheckIn={() => {
+                  playChime(soundOn);
+                  setDailyModalTab('checkin');
+                }}
+                onOpenWheel={() => {
+                  playChime(soundOn);
+                  setDailyModalTab('wheel');
+                }}
+              />
+
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                 {BADGE_CATEGORIES.map((category) => (
                   <BadgeCardSection
@@ -445,7 +938,15 @@ export default function App() {
                     badgeArtMode={badgeArtMode}
                   />
                 ))}
-                <PromoCard onExploreMore={() => handleSelectTab('badges')} />
+                <PromoCard
+                  onExploreMore={() => handleSelectTab('badges')}
+                  onOpenShrine={() => {
+                    playChime(soundOn);
+                    setShrineOpen(true);
+                  }}
+                  onReleaseLanterns={handleReleaseLanterns}
+                  freeDailyAvailable={freeDailyAvailable}
+                />
               </div>
 
               <footer className="mt-7 pt-4 border-t border-[#d4a44c]/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-[#8d7d67]">
@@ -495,19 +996,13 @@ export default function App() {
           <>
             {renderTopBar(false)}
             <main className="flex-1 px-4 sm:px-6 lg:px-7 py-6 max-w-[1440px] w-full mx-auto">
-              {activeTab === 'arena' && (
-                <ImperialArenaGame
-                  equippedBadge={equippedBadge}
-                  onSelectEquipBadge={handleEquipBadge}
-                  onCompleteRun={handleCompleteArenaRun}
-                  arenaStats={arenaStats}
-                  liveAchievements={liveAchievements}
-                  claimedQuests={claimedQuests}
-                  onClaimQuest={handleClaimQuest}
-                  onNavigateAchievements={() => handleSelectTab('achievements')}
+              {activeTab === 'ancient-games' && (
+                <AncientGamesHub
+                  profile={profile}
                   soundEnabled={soundOn}
-                  onToggleSound={() => handleTogglePref('soundEffects')}
-                  badgeProgress={badgeProgress}
+                  badgeArtMode={badgeArtMode}
+                  ancientWins={ancientWins}
+                  onWinAncientGame={handleWinAncientGame}
                 />
               )}
 
@@ -523,12 +1018,13 @@ export default function App() {
 
               {activeTab === 'achievements' && (
                 <AchievementsView
-                  liveAchievements={liveAchievements}
-                  arenaStats={arenaStats}
                   claimedQuests={claimedQuests}
                   onClaimQuest={handleClaimQuest}
                   onSelectBadge={handleOpenBadgeDetail}
-                  onPlayArena={() => handleSelectTab('arena')}
+                  onSummonDragon={handleSummonDragon}
+                  dragonSummons={dragonSummons}
+                  profile={profile}
+                  badgeProgress={badgeProgress}
                   badgeArtMode={badgeArtMode}
                 />
               )}
@@ -568,6 +1064,55 @@ export default function App() {
           onCopyText={handleCopyDecreeText}
         />
       )}
+
+      {/* Imperial Dragon Wish Shrine & Live Dragon Forms Modal */}
+      {shrineOpen && (
+        <DragonShrineModal
+          onClose={() => setShrineOpen(false)}
+          profile={profile}
+          activeSkin={dragonSkin}
+          unlockedSkins={unlockedDragonSkins}
+          onSelectSkin={handleSelectDragonSkin}
+          onUnlockSkin={handleUnlockDragonSkin}
+          freeDailyAvailable={freeDailyAvailable}
+          freeWishTokens={freeWishTokens}
+          onPerformWish={handlePerformWish}
+          onReleaseLanterns={handleReleaseLanterns}
+          badgeProgress={badgeProgress}
+          badgeArtMode={badgeArtMode}
+        />
+      )}
+
+      {/* 7-Day Dynasty Check-In & Interactive Wheel of Destiny Modal */}
+      {dailyModalTab && (
+        <DailyRetentionModal
+          initialTab={dailyModalTab}
+          onClose={() => setDailyModalTab(null)}
+          profile={profile}
+          streakDays={Math.max(1, dailyState.streakDays || 1)}
+          checkedInToday={dailyState.checkedInToday}
+          onClaimDailyCheckIn={handleClaimDailyCheckIn}
+          freeSpins={dailyState.freeSpins || 0}
+          onSpinWheelResult={handleSpinWheelResult}
+          soundEnabled={soundOn}
+        />
+      )}
+
+      {/* Interactive Drifting Imperial Sky Lanterns (Click to Catch Blessings!) */}
+      <SkyLanternsOverlay
+        enabled={prefs.emberEffects !== false}
+        festivalBurstId={lanternBurstId}
+        onCatchLantern={handleCatchLantern}
+      />
+
+      {/* Live Interactive 3D-Painted Chinese Imperial Dragon Flying Over the Web UI */}
+      <ImperialDragonOverlay
+        mode={dragonMode}
+        skin={dragonSkin}
+        triggerEvent={dragonEvent}
+        soundEnabled={soundOn}
+        onDragonInteract={handleDragonInteract}
+      />
 
       {/* Imperial Toast Banner */}
       {toastMessage && (

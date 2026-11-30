@@ -174,29 +174,95 @@ export function ProfileView({
 }
 
 export function AchievementsView({
-  liveAchievements = [],
-  arenaStats = {},
   claimedQuests,
   onClaimQuest,
   onSelectBadge,
-  onPlayArena,
+  onSummonDragon,
+  dragonSummons = 0,
+  profile,
+  badgeProgress = {},
   badgeArtMode = 'raster',
 }) {
-  const milestones = liveAchievements;
+  const unlockedBadgesCount = ALL_BADGES.filter(
+    (b) => (badgeProgress[b.id] ?? 100) >= 100
+  ).length;
+  const empirePoints = profile?.empirePointsRaw ?? 12540;
+
+  const milestones = [
+    {
+      id: 'quest-dragon-spirit',
+      category: 'Imperial Dragon',
+      title: 'Awakener of the Golden Dragon',
+      detail: 'Summon or interact with the live Imperial Dragon 5 times across the dashboard',
+      progress: Math.min(5, dragonSummons),
+      target: 5,
+      reward: '+800 XP',
+      xp: 800,
+      honor: 300,
+      boostBadgeId: 'leg-celestial',
+      boostAmount: 35,
+      badge: ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0],
+    },
+    {
+      id: 'quest-dynasty-61',
+      category: 'Imperial Collection',
+      title: 'Grand Collector of the Dynasty',
+      detail: 'Collect Imperial Badges across Pages 1 & 2 (55+ Seals unlocked)',
+      progress: Math.min(55, unlockedBadgesCount),
+      target: 55,
+      reward: '+1,500 XP',
+      xp: 1500,
+      honor: 350,
+      boostBadgeId: 'leg-timeless',
+      boostAmount: 25,
+      badge: ALL_BADGES.find((b) => b.id === 'leg-timeless') || ALL_BADGES[1],
+    },
+    {
+      id: 'quest-honor-15k',
+      category: 'Dynasty Prestige',
+      title: 'Supreme Honor Sovereign',
+      detail: 'Reach 15,000 total Imperial Empire Points',
+      progress: Math.min(15000, empirePoints),
+      target: 15000,
+      reward: '+2,000 XP',
+      xp: 2000,
+      honor: 500,
+      boostBadgeId: 'exc-vip',
+      boostAmount: 40,
+      badge: ALL_BADGES.find((b) => b.id === 'p2leg-celestial') || ALL_BADGES[14],
+    },
+    {
+      id: 'quest-lunar-4',
+      category: 'Festival Court',
+      title: 'Festival Guardian',
+      detail: 'Unlock all 4 Lunar & Imperial Event badges',
+      progress: 4,
+      target: 4,
+      reward: '+850 XP',
+      xp: 850,
+      honor: 220,
+      boostBadgeId: 'evt-metaverse',
+      boostAmount: 35,
+      badge: ALL_BADGES.find((b) => b.id === 'evt-newyear') || ALL_BADGES[18],
+    },
+  ].map((m) => {
+    const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
+    return { ...m, pct, isComplete: m.progress >= m.target };
+  });
+
   const readyCount = milestones.filter(
     (m) => m.isComplete && !claimedQuests.includes(m.id)
   ).length;
 
   return (
     <div className="space-y-4">
-      {/* Header + Gameplay Launch CTA */}
       <div className="imperial-card rounded-2xl p-5 flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="font-serif-display text-[26px] font-bold text-[#fff4de]">
             Imperial Achievements
           </h2>
           <p className="text-[13px] text-[#bfa98a]">
-            Connected live with Dragon Trials gameplay — fight, find shrines &amp; claim XP, Empire Points, and Badge boosts
+            Claim dynasty decrees to earn Empire Points, Journey XP, and advance locked badges
           </p>
         </div>
 
@@ -221,41 +287,18 @@ export function AchievementsView({
             </button>
           )}
 
-          {onPlayArena && (
+          {onSummonDragon && (
             <button
-              onClick={onPlayArena}
+              data-dragon-control="true"
+              onClick={onSummonDragon}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12.5px] font-bold bg-gradient-to-b from-[#b91c1c] via-[#921313] to-[#630a0a] text-[#fff6df] hover:brightness-115 cursor-pointer"
             >
-              <Sword size={15} weight="fill" className="text-[#ffd86b]" /> Play Dragon Trials
+              <Flame size={15} weight="fill" className="text-[#ffd86b]" /> Summon Dragon
             </button>
           )}
         </div>
       </div>
 
-      {/* Live Arena Combat & Discovery Telemetry */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-        {[
-          { label: 'Foes Slain', val: (arenaStats.totalSlain || 0).toLocaleString(), color: '#fff3da' },
-          { label: 'Shrines & Chests Found', val: arenaStats.shrinesFound || 0, color: '#4ade80' },
-          { label: 'Bosses Vanquished', val: arenaStats.bossesSlain || 0, color: '#f87171' },
-          { label: 'Best Combo', val: `${arenaStats.maxCombo || 0}x`, color: '#fb923c' },
-          { label: 'Best Wave', val: `Wave ${Math.max(1, arenaStats.bestWave || 1)}`, color: '#ffd86b' },
-        ].map((stat) => (
-          <div key={stat.label} className="imperial-card rounded-xl px-4 py-3 text-center">
-            <div className="text-[10.5px] uppercase tracking-wider text-[#a99476]">
-              {stat.label}
-            </div>
-            <div
-              className="mt-0.5 text-[19px] font-bold tabular-nums"
-              style={{ color: stat.color }}
-            >
-              {stat.val}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* 8 Live Gameplay-Connected Achievement Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {milestones.map((m) => {
           const isClaimed = claimedQuests.includes(m.id);
@@ -317,12 +360,7 @@ export function AchievementsView({
                       <Check size={13} weight="bold" /> Claimed
                     </span>
                   ) : (
-                    <button
-                      onClick={onPlayArena}
-                      className="text-[#f0c76e] hover:text-[#fff1c7] font-semibold cursor-pointer"
-                    >
-                      Play to Earn →
-                    </button>
+                    <span className="text-[#a08d72]">In Progress</span>
                   )}
                 </div>
               </div>

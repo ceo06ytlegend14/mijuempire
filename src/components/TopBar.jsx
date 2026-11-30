@@ -5,6 +5,7 @@ import {
   CaretDown,
   Check,
   Sparkle,
+  Flame,
   UserCircle,
   GearSix,
   ShieldCheck,
@@ -29,6 +30,15 @@ export default function TopBar({
   badgeArtMode = 'raster',
   soundEnabled = true,
   onToggleSound,
+  dragonMode = 'play',
+  dragonSkinSwatch,
+  onCycleDragonMode,
+  onSummonDragon,
+  onOpenShrine,
+  freeDailyAvailable = false,
+  streakDays = 1,
+  dailyAlertCount = 0,
+  onOpenDailyHub,
   searchPlaceholder = 'Search badges, ranks...',
 }) {
   const user = profile || USER_PROFILE;
@@ -195,8 +205,72 @@ export default function TopBar({
         </div>
       </div>
 
-      {/* Right: Sound Toggle + Gilded Phosphor Notification Bell + Sovereign User Profile Pill */}
-      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+      {/* Right: Daily Streak Hub + Live Dragon Controls + Sound Toggle + Bell + Profile */}
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {onOpenDailyHub && (
+          <button
+            data-dragon-control="true"
+            onClick={onOpenDailyHub}
+            title="7-Day Dynasty Check-In & Wheel of Destiny"
+            className="relative flex items-center gap-1.5 px-3 h-[38px] rounded-full bg-gradient-to-b from-[#2b170e] to-[#170e0a] hover:from-[#3a1f12] hover:to-[#22130c] border border-[#e6b856]/45 text-[11.5px] font-bold text-[#ffe5a3] transition-all cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.45)]"
+          >
+            <Flame size={15} weight="fill" className="text-[#ff9234] shrink-0" />
+            <span className="hidden sm:inline">Day {streakDays}</span>
+            {dailyAlertCount > 0 && (
+              <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-[#e02424] text-white text-[9.5px] font-extrabold flex items-center justify-center">
+                {dailyAlertCount}
+              </span>
+            )}
+          </button>
+        )}
+
+        {onCycleDragonMode && (
+          <div
+            data-dragon-control="true"
+            className="flex items-center rounded-full bg-[#17100c]/90 border border-[#e3b254]/40 p-0.5 shadow-[0_4px_16px_rgba(0,0,0,0.45)]"
+          >
+            <button
+              onClick={onOpenShrine || onSummonDragon}
+              title="Open Imperial Dragon Shrine & Switch Dragon Forms"
+              className="relative flex items-center gap-1.5 pl-2.5 pr-2 py-1.5 rounded-full text-[11.5px] font-bold text-[#ffe6a3] hover:bg-[#e3b254]/20 transition-colors cursor-pointer"
+            >
+              {dragonSkinSwatch ? (
+                <span
+                  className="w-3.5 h-3.5 rounded-full ring-1 ring-white/40 shrink-0"
+                  style={{ background: dragonSkinSwatch }}
+                />
+              ) : (
+                <Flame
+                  size={15}
+                  weight="fill"
+                  className={
+                    dragonMode === 'off'
+                      ? 'text-[#7c6d5a]'
+                      : 'text-[#ff9234]'
+                  }
+                />
+              )}
+              <span className="hidden md:inline">Dragon</span>
+              {freeDailyAvailable && (
+                <span className="w-2 h-2 rounded-full bg-[#ff4d38] shrink-0" />
+              )}
+            </button>
+            <button
+              onClick={onCycleDragonMode}
+              title="Switch Dragon Mode: Live Play → On Click → Off"
+              className={`px-2.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                dragonMode === 'play'
+                  ? 'bg-gradient-to-b from-[#f7cf68] to-[#c78624] text-[#1a0d05]'
+                  : dragonMode === 'click'
+                  ? 'bg-[#b91c1c]/85 text-[#fff2d2]'
+                  : 'bg-[#2a201b] text-[#9b8a74]'
+              }`}
+            >
+              {dragonMode === 'play' ? 'Live' : dragonMode === 'click' ? 'Click' : 'Off'}
+            </button>
+          </div>
+        )}
+
         {onToggleSound && (
           <button
             onClick={onToggleSound}

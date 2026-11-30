@@ -117,7 +117,9 @@ export default function BadgeDetailView({
   const categoryChipLabel =
     activeBadge.id === 'leg-dragon'
       ? 'Achievement'
-      : activeBadge.categoryTitle.replace(' Badges', '').replace(' Titles', '');
+      : (activeBadge.categoryTitle || 'Imperial')
+          .replace(' Badges', '')
+          .replace(' Titles', '');
 
   const earnedLabel =
     activeBadge.id === 'leg-dragon'

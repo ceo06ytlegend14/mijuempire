@@ -56,15 +56,14 @@
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(24, 18, 15, 0.72) 0%,
-    rgba(14, 10, 9, 0.84) 72%,
-    rgba(24, 16, 11, 0.78) 100%
+    rgba(24, 18, 15, 0.86) 0%,
+    rgba(14, 10, 9, 0.92) 72%,
+    rgba(24, 16, 11, 0.88) 100%
   );
   border: none;
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 227, 158, 0.06);
-  backdrop-filter: blur(8px);
   transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -79,15 +78,14 @@
   position: relative;
   background: linear-gradient(
     180deg,
-    rgba(22, 16, 13, 0.74) 0%,
-    rgba(13, 9, 8, 0.86) 72%,
-    rgba(24, 15, 10, 0.80) 100%
+    rgba(22, 16, 13, 0.86) 0%,
+    rgba(13, 9, 8, 0.93) 72%,
+    rgba(24, 15, 10, 0.89) 100%
   );
   border: none;
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.62),
     inset 0 1px 0 rgba(255, 227, 158, 0.07);
-  backdrop-filter: blur(8px);
   transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -422,30 +420,25 @@
   height: 112%;
   border-radius: 9999px;
   pointer-events: none;
-  transform: translate(-50%, -50%) scale(0.92);
+  transform: translate(-50%, -50%) scale(1.06);
   opacity: var(--fx-idle-op, 0.35);
   background: radial-gradient(
     circle,
     var(--fx-core, #fff4cc) 0%,
-    var(--fx-glow, rgba(255, 200, 72, 0.85)) 28%,
-    var(--fx-outer, rgba(224, 110, 22, 0.4)) 55%,
+    var(--fx-glow, rgba(255, 200, 72, 0.72)) 26%,
+    var(--fx-outer, rgba(224, 110, 22, 0.32)) 52%,
     transparent 74%
   );
-  filter: blur(14px);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s ease,
-    filter 0.32s ease;
-  animation: relicAuraPulse 4.2s ease-in-out infinite;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
 }
 
 .badge-tile:hover .badge-fx-core {
-  animation: none;
   opacity: var(--fx-hover-op, 1);
-  transform: translate(-50%, -50%) scale(1.36);
-  filter: blur(18px);
+  transform: translate(-50%, -50%) scale(1.42);
 }
 
-/* Primary rotating divine god-rays behind badge */
+/* Primary rotating divine god-rays behind badge (GPU-only transform on hover!) */
 .badge-fx-rays {
   position: absolute;
   top: 50%;
@@ -456,27 +449,25 @@
   opacity: 0;
   background: repeating-conic-gradient(
     from 0deg,
-    var(--fx-ray, rgba(255, 214, 102, 0.55)) 0deg 8deg,
+    var(--fx-ray, rgba(255, 214, 102, 0.52)) 0deg 8deg,
     transparent 8deg 24deg
   );
-  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 12%, rgba(0,0,0,0.65) 40%, rgba(0,0,0,0) 68%);
-  mask-image: radial-gradient(circle, rgba(0,0,0,1) 12%, rgba(0,0,0,0.65) 40%, rgba(0,0,0,0) 68%);
-  filter: blur(1.5px);
-  mix-blend-mode: screen;
-  animation: relicRaysSpin 11s linear infinite;
-  transition: opacity 0.3s ease, transform 0.35s ease;
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 12%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0) 68%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,1) 12%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0) 68%);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.26s ease;
 }
 
 .badge-tile.badge-tier-high .badge-fx-rays {
-  opacity: 0.32;
+  opacity: 0.26;
 }
 
 .badge-tile:hover .badge-fx-rays {
-  opacity: 0.98;
-  animation-duration: 5.5s;
+  opacity: 0.92;
+  animation: relicRaysSpin 6s linear infinite;
 }
 
-/* Secondary counter-rotating god-rays for Epic / Legendary / Mythic */
+/* Secondary counter-rotating god-rays for Epic / Legendary / Mythic (animated on hover!) */
 .badge-fx-rays-alt {
   position: absolute;
   top: 50%;
@@ -487,24 +478,22 @@
   opacity: 0;
   background: repeating-conic-gradient(
     from 14deg,
-    var(--fx-ray-alt, rgba(255, 110, 36, 0.45)) 0deg 5deg,
+    var(--fx-ray-alt, rgba(255, 110, 36, 0.42)) 0deg 5deg,
     transparent 5deg 22deg
   );
-  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 8%, rgba(0,0,0,0.5) 42%, rgba(0,0,0,0) 66%);
-  mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 8%, rgba(0,0,0,0.5) 42%, rgba(0,0,0,0) 66%);
-  filter: blur(2px);
-  mix-blend-mode: screen;
-  animation: relicRaysSpinRev 9s linear infinite;
-  transition: opacity 0.3s ease;
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 8%, rgba(0,0,0,0.48) 42%, rgba(0,0,0,0) 66%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 8%, rgba(0,0,0,0.48) 42%, rgba(0,0,0,0) 66%);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.26s ease;
 }
 
 .badge-tile.badge-tier-mythic .badge-fx-rays-alt {
-  opacity: 0.36;
+  opacity: 0.3;
 }
 
 .badge-tile:hover .badge-fx-rays-alt {
-  opacity: 0.92;
-  animation-duration: 4.5s;
+  opacity: 0.88;
+  animation: relicRaysSpinRev 4.8s linear infinite;
 }
 
 /* Anamorphic horizontal light flare behind badge on hover */
@@ -775,4 +764,34 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(224, 174, 82, 0.56);
+}
+
+/* Interactive Floating Imperial Sky Lanterns (GPU-only translate3d) */
+@keyframes imperialLanternRise {
+  0% {
+    transform: translate3d(0, 108vh, 0) scale(var(--lantern-scale, 1)) rotate(-2deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(var(--lantern-sway, 18px), 46vh, 0) scale(var(--lantern-scale, 1)) rotate(2.5deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(var(--lantern-sway, 18px) * -0.6), -18vh, 0) scale(var(--lantern-scale, 1)) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+.imperial-sky-lantern {
+  position: absolute;
+  top: 0;
+  animation-name: imperialLanternRise;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
 }

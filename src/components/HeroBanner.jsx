@@ -1,12 +1,14 @@
 import React from 'react';
-import { Crown, Trophy, Star, ArrowRight, Sword } from './PhosphorIcons';
+import { Crown, Trophy, Star, ArrowRight, Flame, Sparkle } from './PhosphorIcons';
 import { ImperialAvatarCrown } from './ImperialIcons';
 import { USER_PROFILE } from '../data/badgesData';
 import EmberParticles from './EmberParticles';
 
 export default function HeroBanner({
   onExploreBadges,
-  onPlayArena,
+  onSummonDragon,
+  onOpenShrine,
+  freeDailyAvailable = false,
   topBar,
   profile,
   showEmbers = true,
@@ -114,13 +116,30 @@ export default function HeroBanner({
               <ArrowRight size={16} weight="bold" />
             </button>
 
-            {onPlayArena && (
+            {onOpenShrine && (
               <button
-                onClick={onPlayArena}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-[13.5px] font-bold tracking-[0.02em] bg-gradient-to-b from-[#b91c1c] via-[#921313] to-[#630a0a] text-[#fff6df] hover:brightness-115 shadow-[0_6px_22px_rgba(185,28,28,0.45),inset_0_1px_0_rgba(255,214,140,0.45)] transition-all hover:-translate-y-0.5 cursor-pointer"
+                data-dragon-control="true"
+                onClick={onOpenShrine}
+                className="relative inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-[13.5px] font-bold tracking-[0.02em] bg-gradient-to-b from-[#b91c1c] via-[#921313] to-[#630a0a] text-[#fff6df] hover:brightness-115 shadow-[0_6px_22px_rgba(185,28,28,0.45),inset_0_1px_0_rgba(255,214,140,0.45)] transition-all hover:-translate-y-0.5 cursor-pointer"
               >
-                <Sword size={16} weight="fill" className="text-[#ffd86b]" />
-                <span>Play Dragon Trials</span>
+                <Sparkle size={16} weight="fill" className="text-[#ffd86b]" />
+                <span>Dragon Shrine</span>
+                {freeDailyAvailable && (
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-[#ffd86b] text-[#1a0d05]">
+                    FREE
+                  </span>
+                )}
+              </button>
+            )}
+
+            {onSummonDragon && (
+              <button
+                data-dragon-control="true"
+                onClick={onSummonDragon}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-[13px] font-bold bg-[#19110d]/85 hover:bg-[#2a1b13] text-[#ffe5a3] ring-1 ring-[#f0c56b]/35 transition-all hover:-translate-y-0.5 cursor-pointer"
+              >
+                <Flame size={15} weight="fill" className="text-[#ff9c38]" />
+                <span>Summon</span>
               </button>
             )}
           </div>
