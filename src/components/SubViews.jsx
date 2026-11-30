@@ -12,7 +12,8 @@ import {
   PencilSimple,
   Gift,
   PaintBrush,
-} from '@phosphor-icons/react';
+  SpeakerHigh,
+} from './PhosphorIcons';
 import {
   ALL_BADGES,
   LEADERBOARD,
@@ -115,13 +116,13 @@ export function ProfileView({
               <p className="text-[15px] text-[#e7ca91]">{profile.title}</p>
               <div className="mt-4 flex flex-wrap justify-center md:justify-start gap-4 text-[13px]">
                 <span className="px-3.5 py-1.5 rounded-xl bg-[#1a1411] border border-[#d4a44c]/20 text-[#efe0c8]">
-                  <strong className="text-[#f5cd73]">{profile.badgesCollected}</strong> Badges
+                  <strong className="text-[#f5cd73]">{profile.totalBadges ?? 128}</strong> Badges
                 </span>
                 <span className="px-3.5 py-1.5 rounded-xl bg-[#1a1411] border border-[#d4a44c]/20 text-[#efe0c8]">
-                  <strong className="text-[#f5cd73]">{profile.honorPoints.toLocaleString()}</strong> Honor
+                  <strong className="text-[#f5cd73]">{(profile.empirePointsRaw ?? 12540).toLocaleString()}</strong> Empire Pts
                 </span>
                 <span className="px-3.5 py-1.5 rounded-xl bg-[#1a1411] border border-[#d4a44c]/20 text-[#efe0c8]">
-                  <strong className="text-[#f5cd73]">#1</strong> Realm Rank
+                  <strong className="text-[#f5cd73]">{profile.globalRank || '#1'}</strong> Realm Rank
                 </span>
               </div>
             </>
@@ -310,14 +311,14 @@ export function AchievementsView({
 
 export function RankingsView({ profile }) {
   const rows = LEADERBOARD.map((row) =>
-    row.isSelf
+    row.isCurrentUser
       ? {
           ...row,
           name: profile.name,
           title: profile.title,
-          level: profile.level,
-          badges: profile.badgesCollected,
-          honor: profile.honorPoints,
+          level: profile.level ?? 32,
+          badges: profile.totalBadges ?? 128,
+          points: profile.empirePoints || `${((profile.empirePointsRaw ?? 12540) / 1000).toFixed(1)}K`,
         }
       : row
   );
@@ -330,7 +331,7 @@ export function RankingsView({ profile }) {
             Imperial Rankings
           </h2>
           <p className="text-[12.5px] text-[#bfa98a]">
-            Top sovereigns of the Empire of Chinese by Honor Points
+            Top sovereigns of the Empire of Chinese by Empire Points
           </p>
         </div>
         <Trophy size={28} weight="duotone" className="text-[#f0c05a]" />
@@ -341,7 +342,7 @@ export function RankingsView({ profile }) {
           <div
             key={row.rank}
             className={`flex items-center gap-4 px-5 py-3.5 transition-colors ${
-              row.isSelf ? 'bg-[#d4a44c]/12' : 'hover:bg-white/[0.02]'
+              row.isCurrentUser ? 'bg-[#d4a44c]/12' : 'hover:bg-white/[0.02]'
             }`}
           >
             <div
@@ -363,7 +364,7 @@ export function RankingsView({ profile }) {
                 <span className="font-semibold text-[14.5px] text-[#fff4de] truncate">
                   {row.name}
                 </span>
-                {row.isSelf && (
+                {row.isCurrentUser && (
                   <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#d4a44c]/25 text-[#ffe191] border border-[#d4a44c]/45">
                     You
                   </span>
@@ -376,7 +377,7 @@ export function RankingsView({ profile }) {
 
             <div className="text-right shrink-0">
               <div className="text-[14px] font-bold text-[#f5cd73] tabular-nums">
-                {row.honor.toLocaleString()} pts
+                {row.points} pts
               </div>
               <div className="text-[11px] text-[#a7957c]">
                 {row.badges} Badges
@@ -518,6 +519,12 @@ export function SettingsView({ prefs, onTogglePref, onSetArtMode }) {
       desc: 'Display floating lantern embers and radiant hover auras',
       icon: Flame,
     },
+    {
+      key: 'soundEffects',
+      label: 'Imperial Sound Effects',
+      desc: 'Play bronze chimes, equip gongs, and pentatonic unlock fanfares',
+      icon: SpeakerHigh,
+    },
   ];
 
   return (
@@ -549,16 +556,6 @@ export function SettingsView({ prefs, onTogglePref, onSetArtMode }) {
         </div>
         <div className="inline-flex rounded-lg bg-[#110c0a] border border-[#d4a44c]/30 p-1 shrink-0">
           <button
-            onClick={() => onSetArtMode('svg')}
-            className={`px-3 py-1.5 rounded-md text-[12px] font-semibold transition-all cursor-pointer ${
-              (prefs.badgeArtMode || 'raster') === 'svg'
-                ? 'bg-gradient-to-b from-[#f3cf78] to-[#b5731a] text-[#1a0d05]'
-                : 'text-[#c7b497] hover:text-white'
-            }`}
-          >
-            Custom Vector SVGs
-          </button>
-          <button
             onClick={() => onSetArtMode('raster')}
             className={`px-3 py-1.5 rounded-md text-[12px] font-semibold transition-all cursor-pointer ${
               (prefs.badgeArtMode || 'raster') === 'raster'
@@ -566,7 +563,17 @@ export function SettingsView({ prefs, onTogglePref, onSetArtMode }) {
                 : 'text-[#c7b497] hover:text-white'
             }`}
           >
-            Painted Art
+            Painted 3D Art
+          </button>
+          <button
+            onClick={() => onSetArtMode('svg')}
+            className={`px-3 py-1.5 rounded-md text-[12px] font-semibold transition-all cursor-pointer ${
+              prefs.badgeArtMode === 'svg'
+                ? 'bg-gradient-to-b from-[#f3cf78] to-[#b5731a] text-[#1a0d05]'
+                : 'text-[#c7b497] hover:text-white'
+            }`}
+          >
+            Vector SVGs
           </button>
         </div>
       </div>

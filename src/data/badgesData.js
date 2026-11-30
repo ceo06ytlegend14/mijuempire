@@ -6,11 +6,9 @@ export const USER_PROFILE = {
   motto: 'Build • Grow • Conquer',
   avatar: '/assets/avatar-tian.png',
   totalBadges: 128,
-  badgesCollected: 128,
   level: 32,
   empirePoints: '12.5K',
   empirePointsRaw: 12540,
-  honorPoints: 12540,
   xpCurrent: 3240,
   xpTarget: 5000,
   joinDate: 'Dynasty Era I • 2022',
@@ -953,12 +951,12 @@ export const NOTIFICATIONS = [
 ];
 
 export const LEADERBOARD = [
-  { rank: 1, name: 'Tian', title: 'Emperor of the Empire', level: 32, badges: 128, points: '12.5K', honor: 12540, generation: '5th+ Gen', isCurrentUser: true, isSelf: true, avatar: '/assets/avatar-tian.png' },
-  { rank: 2, name: 'Mei-Ling', title: 'Grand Empress Consort', level: 31, badges: 121, points: '11.9K', honor: 11900, generation: '5th+ Gen' },
-  { rank: 3, name: 'Shen Wu', title: 'Supreme Duke of Jade', level: 30, badges: 114, points: '11.2K', honor: 11200, generation: '4th Gen' },
-  { rank: 4, name: 'Liang Feng', title: 'Marshal of the North', level: 29, badges: 108, points: '10.4K', honor: 10400, generation: '4th Gen' },
-  { rank: 5, name: 'Yuexi', title: 'Celestial Archivist', level: 28, badges: 102, points: '9.8K', honor: 9800, generation: '4th Gen' },
-  { rank: 6, name: 'Kai Chen', title: 'Crimson General', level: 27, badges: 95, points: '9.1K', honor: 9100, generation: '3rd Gen' },
+  { rank: 1, name: 'Tian', title: 'Emperor of the Empire', level: 32, badges: 128, points: '12.5K', generation: '5th+ Gen', isCurrentUser: true, avatar: '/assets/avatar-tian.png' },
+  { rank: 2, name: 'Mei-Ling', title: 'Grand Empress Consort', level: 31, badges: 121, points: '11.9K', generation: '5th+ Gen' },
+  { rank: 3, name: 'Shen Wu', title: 'Supreme Duke of Jade', level: 30, badges: 114, points: '11.2K', generation: '4th Gen' },
+  { rank: 4, name: 'Liang Feng', title: 'Marshal of the North', level: 29, badges: 108, points: '10.4K', generation: '4th Gen' },
+  { rank: 5, name: 'Yuexi', title: 'Celestial Archivist', level: 28, badges: 102, points: '9.8K', generation: '4th Gen' },
+  { rank: 6, name: 'Kai Chen', title: 'Crimson General', level: 27, badges: 95, points: '9.1K', generation: '3rd Gen' },
 ];
 
 export const RARITY_STYLES = {

@@ -6,7 +6,8 @@ import {
   ArrowRight,
   Check,
   Sparkle,
-} from '@phosphor-icons/react';
+  LockSimple,
+} from './PhosphorIcons';
 import {
   CategoryIcon,
   CardCornerOrnaments,
@@ -37,9 +38,10 @@ export default function BadgeLibraryView({
   onBackToPage1,
   onOpenPage3,
   equippedBadgeId,
+  badgeProgress = {},
   searchQuery = '',
   showEmbers = true,
-  badgeArtMode = 'svg',
+  badgeArtMode = 'raster',
   profile,
 }) {
   const [activeFilter, setActiveFilter] = useState('all');
@@ -55,15 +57,13 @@ export default function BadgeLibraryView({
     } else if (currentPage === 1) {
       sourceCategories = BADGE_CATEGORIES.slice(0, 5).map((cat) => ({
         ...cat,
-        collectedCount: cat.badges.length,
-        totalCount: cat.badges.length,
+        countLabel: `${cat.badges.length} / ${cat.badges.length}`,
       }));
     } else {
       sourceCategories = [
         ...BADGE_CATEGORIES.slice(5).map((cat) => ({
           ...cat,
-          collectedCount: cat.badges.length,
-          totalCount: cat.badges.length,
+          countLabel: `${cat.badges.length} / ${cat.badges.length}`,
         })),
         ...LIBRARY_PAGE2_CATEGORIES.slice(0, 3),
       ];
@@ -73,7 +73,7 @@ export default function BadgeLibraryView({
       .map((section) => {
         const matchesFilter =
           activeFilter === 'all' ||
-          section.filterKey === activeFilter ||
+          section.filterTag === activeFilter ||
           section.title.toLowerCase().includes(activeFilter) ||
           section.badges.some(
             (b) => b.rarity.toLowerCase() === activeFilter
@@ -220,14 +220,16 @@ export default function BadgeLibraryView({
                 <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#d4a44c]/20">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-7 h-7 flex items-center justify-center shrink-0">
-                      <CategoryIcon type={section.iconType} className="w-6 h-6" />
+                      <CategoryIcon type={section.icon || section.iconType} className="w-6 h-6" />
                     </div>
                     <h3 className="font-serif-display text-[17.5px] sm:text-[18.5px] font-semibold text-[#f9e6c0] tracking-[0.01em] truncate">
                       {section.title}
                     </h3>
-                    <span className="ml-0.5 text-[12px] font-semibold text-[#d2b88f] tabular-nums">
-                      {section.collectedCount}/{section.totalCount}
-                    </span>
+                    {section.countLabel && (
+                      <span className="ml-0.5 text-[12px] font-semibold text-[#d2b88f] tabular-nums">
+                        {section.countLabel}
+                      </span>
+                    )}
                   </div>
 
                   <button
@@ -249,19 +251,31 @@ export default function BadgeLibraryView({
                 <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-2 gap-y-3.5 items-start">
                   {section.badges.map((badge) => {
                     const isEquipped = equippedBadgeId === badge.id;
+                    const pct = badgeProgress[badge.id] ?? 100;
+                    const isLocked = pct < 100;
+
                     return (
                       <button
                         key={badge.id}
                         onClick={() => onSelectBadge(badge)}
                         className="badge-tile group relative flex flex-col items-center text-center focus:outline-none cursor-pointer px-1 py-1 rounded-xl hover:bg-[#d4a44c]/[0.08]"
-                        title={`${badge.name} — ${badge.rarity} (+${badge.honor} Honor)`}
+                        title={`${badge.name} — ${badge.rarity} (+${badge.xp ?? 250} XP)${isLocked ? ` • ${pct}% Complete` : ''}`}
                       >
-                        {isEquipped && (
+                        {isEquipped && !isLocked && (
                           <span
                             className="absolute top-0 right-0.5 z-20 w-5 h-5 rounded-full bg-gradient-to-b from-[#ffe494] to-[#c78624] text-[#1a0d05] flex items-center justify-center shadow-[0_0_8px_rgba(246,198,84,0.85)]"
                             title="Currently Equipped"
                           >
                             <Check size={12} weight="bold" />
+                          </span>
+                        )}
+
+                        {isLocked && (
+                          <span
+                            className="absolute top-0 right-0.5 z-20 w-5 h-5 rounded-full bg-[#1a120f]/95 border border-[#e5b85c]/60 text-[#f3cb72] flex items-center justify-center shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
+                            title={`In Progress — ${pct}%`}
+                          >
+                            <LockSimple size={11} weight="fill" />
                           </span>
                         )}
 
@@ -274,13 +288,26 @@ export default function BadgeLibraryView({
                             }}
                           />
                           <div className="badge-art relative z-10 w-full h-full flex items-center justify-center">
-                            <BadgeArtwork badge={badge} mode={badgeArtMode} />
+                            <BadgeArtwork badge={badge} mode={badgeArtMode} locked={isLocked} />
                           </div>
                         </div>
 
-                        <span className="mt-1.5 text-[11px] sm:text-[11.5px] leading-[1.24] font-medium text-[#e4d5be] group-hover:text-[#fff5d8] transition-colors line-clamp-2 max-w-[94px]">
+                        <span className={`mt-1.5 text-[11px] sm:text-[11.5px] leading-[1.24] font-medium transition-colors line-clamp-2 max-w-[94px] ${
+                          isLocked
+                            ? 'text-[#a89882] group-hover:text-[#f2dca8]'
+                            : 'text-[#e4d5be] group-hover:text-[#fff5d8]'
+                        }`}>
                           {badge.name}
                         </span>
+
+                        {isLocked && (
+                          <div className="mt-1 w-14 h-[4px] rounded-full bg-[#241b16] border border-[#d4a44c]/30 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#b87118] to-[#ffd878]"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        )}
                       </button>
                     );
                   })}
@@ -367,8 +394,8 @@ export default function BadgeLibraryView({
             Empire of Chinese • Imperial Badge Library (Page 2 of 3)
           </span>
           <span>
-            {user.badgesCollected} Badges Unlocked •{' '}
-            {user.honorPoints.toLocaleString()} Honor Points
+            {user.totalBadges ?? 128} Badges Unlocked •{' '}
+            {(user.empirePointsRaw ?? 12540).toLocaleString()} Empire Points
           </span>
         </footer>
       </div>

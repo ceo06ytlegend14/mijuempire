@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkle } from '@phosphor-icons/react';
+import { Sparkle } from './components/PhosphorIcons';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import HeroBanner from './components/HeroBanner';
@@ -7,6 +7,7 @@ import BadgeCardSection from './components/BadgeCardSection';
 import PromoCard from './components/PromoCard';
 import BadgeLibraryView from './components/BadgeLibraryView';
 import BadgeDetailView from './components/BadgeDetailView';
+import ShareCardModal from './components/ShareCardModal';
 import {
   ProfileView,
   AchievementsView,
@@ -20,8 +21,24 @@ import {
   NOTIFICATIONS,
   USER_PROFILE,
 } from './data/badgesData';
+import {
+  playChime,
+  playEquipGong,
+  playUnlockFanfare,
+  playSealClick,
+} from './utils/imperialAudio';
 
-const STORAGE_KEY = 'empire-of-chinese-state-v2';
+const STORAGE_KEY = 'empire-of-chinese-state-v4';
+
+// 6 high-tier badges start In Progress so players can track, advance trials, and unlock them live!
+const INITIAL_BADGE_PROGRESS = {
+  'leg-celestial': 65,
+  'leg-timeless': 78,
+  'exc-royal-vip': 40,
+  'p2rare-pioneer': 85,
+  'evt-metaverse': 55,
+  'rare-celestial-achiever': 70,
+};
 
 function loadSavedState() {
   try {
@@ -39,43 +56,36 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [shareModalBadge, setShareModalBadge] = useState(null);
 
   const [detailBadge, setDetailBadge] = useState(
-    () =>
-      ALL_BADGES.find((b) => b.id === 'leg-dragon') ||
-      ALL_BADGES[0]
+    () => ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0]
   );
 
-  const [profile, setProfile] = useState(() => ({
+  const [profile, setProfile] = useState({
     ...USER_PROFILE,
     ...(saved?.profile || {}),
-    badgesCollected:
-      saved?.profile?.badgesCollected ??
-      saved?.profile?.totalBadges ??
-      USER_PROFILE.badgesCollected,
-    honorPoints:
-      saved?.profile?.honorPoints ??
-      saved?.profile?.empirePointsRaw ??
-      USER_PROFILE.honorPoints,
-  }));
+  });
   const [equippedBadgeId, setEquippedBadgeId] = useState(
     saved?.equippedBadgeId || 'rank-emperor'
   );
   const [trackedBadges, setTrackedBadges] = useState(
-    saved?.trackedBadges || ['leg-dragon']
+    saved?.trackedBadges || ['leg-dragon', 'leg-celestial']
+  );
+  const [badgeProgress, setBadgeProgress] = useState(
+    saved?.badgeProgress || INITIAL_BADGE_PROGRESS
   );
   const [claimedQuests, setClaimedQuests] = useState(
     saved?.claimedQuests || []
   );
-  const [prefs, setPrefs] = useState(() => ({
+  const [prefs, setPrefs] = useState({
     publicShowcase: true,
     unlockAlerts: true,
     emberEffects: true,
+    soundEffects: true,
+    badgeArtMode: 'raster',
     ...(saved?.prefs || {}),
-    badgeArtMode: saved?.prefs?.badgeArtModeUserSet
-      ? saved.prefs.badgeArtMode
-      : 'raster',
-  }));
+  });
   const [notifications, setNotifications] = useState(NOTIFICATIONS);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -87,6 +97,7 @@ export default function App() {
           profile,
           equippedBadgeId,
           trackedBadges,
+          badgeProgress,
           claimedQuests,
           prefs,
         })
@@ -94,27 +105,53 @@ export default function App() {
     } catch {
       // ignore storage quota errors
     }
-  }, [profile, equippedBadgeId, trackedBadges, claimedQuests, prefs]);
+  }, [profile, equippedBadgeId, trackedBadges, badgeProgress, claimedQuests, prefs]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? '' : prev));
-    }, 3000);
+    }, 3200);
   };
 
+  const soundOn = prefs.soundEffects !== false;
   const equippedBadge =
     ALL_BADGES.find((b) => b.id === equippedBadgeId) || ALL_BADGES[0];
   const badgeArtMode = prefs.badgeArtMode || 'raster';
 
+  const awardXpAndPoints = (xpGain, pointsGain, extraBadges = 0) => {
+    setProfile((prev) => {
+      let nextXp = (prev.xpCurrent ?? 0) + xpGain;
+      let nextLevel = prev.level ?? 32;
+      let nextTarget = prev.xpTarget ?? 5000;
+      while (nextXp >= nextTarget) {
+        nextXp -= nextTarget;
+        nextLevel += 1;
+        nextTarget += 1000;
+      }
+      const nextRaw = (prev.empirePointsRaw ?? 12540) + pointsGain;
+      return {
+        ...prev,
+        level: nextLevel,
+        xpCurrent: nextXp,
+        xpTarget: nextTarget,
+        totalBadges: (prev.totalBadges ?? 128) + extraBadges,
+        empirePointsRaw: nextRaw,
+        empirePoints: `${(nextRaw / 1000).toFixed(1)}K`,
+      };
+    });
+  };
+
   const handleOpenBadgeDetail = (badge) => {
     if (!badge) return;
+    playChime(soundOn);
     setDetailBadge(badge);
     setActiveTab('badge-detail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenDragonLegendPage3 = () => {
+    playChime(soundOn);
     const dragonLegend =
       ALL_BADGES.find((b) => b.id === 'leg-dragon') || ALL_BADGES[0];
     setDetailBadge(dragonLegend);
@@ -123,11 +160,42 @@ export default function App() {
   };
 
   const handleEquipBadge = (badge) => {
+    playEquipGong(soundOn);
     setEquippedBadgeId(badge.id);
     showToast(`Equipped “${badge.name}” as your Imperial Crest!`);
   };
 
+  const handleAdvanceProgress = (badge) => {
+    const current = badgeProgress[badge.id] ?? 100;
+    if (current >= 100) return;
+
+    const next = Math.min(100, current + 25);
+    setBadgeProgress((prev) => ({ ...prev, [badge.id]: next }));
+
+    if (next >= 100) {
+      playUnlockFanfare(soundOn);
+      const rewardXp = badge.xp ?? 650;
+      awardXpAndPoints(rewardXp, Math.round(rewardXp * 0.4), 1);
+      setNotifications((prev) => [
+        {
+          id: `unlock-${badge.id}-${Date.now()}`,
+          title: `${badge.name} Unlocked!`,
+          detail: `Completed all imperial trials (+${rewardXp} XP earned).`,
+          time: 'Just now',
+          unread: true,
+          badgeImage: badge.image,
+        },
+        ...prev,
+      ]);
+      showToast(`Imperial Unlock! “${badge.name}” claimed (+${rewardXp} XP)!`);
+    } else {
+      playChime(soundOn);
+      showToast(`Trial advanced! “${badge.name}” is now ${next}% complete.`);
+    }
+  };
+
   const handleToggleTrack = (badge) => {
+    playSealClick(soundOn);
     setTrackedBadges((prev) => {
       const exists = prev.includes(badge.id);
       showToast(
@@ -139,8 +207,14 @@ export default function App() {
     });
   };
 
-  const handleShareBadge = (badge) => {
-    const shareText = `Empire of Chinese — ${profile.name} unlocked the ${badge.rarity} “${badge.name}” badge (+${badge.honor} Honor)!`;
+  const handleOpenShareCard = (badge) => {
+    playChime(soundOn);
+    setShareModalBadge(badge);
+  };
+
+  const handleCopyDecreeText = (badge) => {
+    playSealClick(soundOn);
+    const shareText = `Empire of Chinese — ${profile.name} unlocked the ${badge.rarity} “${badge.name}” badge (+${badge.xp ?? 250} XP)! Your Glory Lives Forever.`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(shareText).catch(() => {});
     }
@@ -149,59 +223,55 @@ export default function App() {
 
   const handleClaimQuest = (quest) => {
     if (claimedQuests.includes(quest.id)) return;
+    playUnlockFanfare(soundOn);
     setClaimedQuests((prev) => [...prev, quest.id]);
-    setProfile((prev) => {
-      let nextXp = prev.xpCurrent + quest.xp;
-      let nextLevel = prev.level;
-      let nextTarget = prev.xpTarget;
-      while (nextXp >= nextTarget) {
-        nextXp -= nextTarget;
-        nextLevel += 1;
-        nextTarget += 1000;
-      }
-      return {
-        ...prev,
-        level: nextLevel,
-        xpCurrent: nextXp,
-        xpTarget: nextTarget,
-        honorPoints: prev.honorPoints + quest.honor,
-      };
-    });
-    showToast(`Claimed ${quest.reward} & +${quest.honor} Honor Points!`);
+    awardXpAndPoints(quest.xp, quest.honor ?? 250, 0);
+    showToast(`Claimed ${quest.reward} & +${quest.honor} Empire Points!`);
   };
 
   const handleUpdateProfile = (patch) => {
+    playSealClick(soundOn);
     setProfile((prev) => ({ ...prev, ...patch }));
     showToast('Imperial Sovereign profile updated.');
   };
 
   const handleTogglePref = (key) => {
-    setPrefs((prev) => ({ ...prev, [key]: !prev[key] }));
+    const nextVal = !prefs[key];
+    setPrefs((prev) => ({ ...prev, [key]: nextVal }));
+    if (key === 'soundEffects') {
+      if (nextVal) playChime(true);
+    } else {
+      playSealClick(soundOn);
+    }
   };
 
   const handleSetArtMode = (mode) => {
-    setPrefs((prev) => ({
-      ...prev,
-      badgeArtMode: mode,
-      badgeArtModeUserSet: true,
-    }));
+    playSealClick(soundOn);
+    setPrefs((prev) => ({ ...prev, badgeArtMode: mode }));
     showToast(
       mode === 'svg'
-        ? 'Switched to Custom MMORPG Vector SVGs!'
-        : 'Switched to Painted Badge Art!'
+        ? 'Switched to Custom Vector SVGs!'
+        : 'Switched to Painted 3D Badge Art!'
     );
   };
 
   const handleMarkAllRead = () => {
+    playSealClick(soundOn);
     setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
   };
 
   const handleToggleSidebar = () => {
+    playSealClick(soundOn);
     if (window.innerWidth < 1024) {
       setMobileMenuOpen((prev) => !prev);
     } else {
       setSidebarCollapsed((prev) => !prev);
     }
+  };
+
+  const handleSelectTab = (tab) => {
+    playSealClick(soundOn);
+    setActiveTab(tab);
   };
 
   const renderTopBar = (transparent, placeholder = 'Search badges, ranks...') => (
@@ -211,11 +281,13 @@ export default function App() {
       onSelectBadge={handleOpenBadgeDetail}
       notifications={notifications}
       onMarkAllRead={handleMarkAllRead}
-      onNavigate={(tab) => setActiveTab(tab)}
+      onNavigate={handleSelectTab}
       onToggleSidebar={handleToggleSidebar}
       transparent={transparent}
       profile={profile}
       badgeArtMode={badgeArtMode}
+      soundEnabled={soundOn}
+      onToggleSound={() => handleTogglePref('soundEffects')}
       searchPlaceholder={placeholder}
     />
   );
@@ -225,7 +297,7 @@ export default function App() {
       {/* Persistent Imperial Left Sidebar */}
       <Sidebar
         activeTab={activeTab}
-        onSelectTab={(tab) => setActiveTab(tab)}
+        onSelectTab={handleSelectTab}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         collapsed={sidebarCollapsed}
@@ -238,7 +310,7 @@ export default function App() {
           /* ================= PAGE 1: HOME DASHBOARD ================= */
           <>
             <HeroBanner
-              onExploreBadges={() => setActiveTab('badges')}
+              onExploreBadges={() => handleSelectTab('badges')}
               topBar={renderTopBar(true, 'Search badges, ranks...')}
               profile={profile}
               showEmbers={prefs.emberEffects}
@@ -251,12 +323,13 @@ export default function App() {
                     key={category.id}
                     category={category}
                     onSelectBadge={handleOpenBadgeDetail}
-                    onViewAll={() => setActiveTab('badges')}
+                    onViewAll={() => handleSelectTab('badges')}
                     equippedBadgeId={equippedBadgeId}
+                    badgeProgress={badgeProgress}
                     badgeArtMode={badgeArtMode}
                   />
                 ))}
-                <PromoCard onExploreMore={() => setActiveTab('badges')} />
+                <PromoCard onExploreMore={() => handleSelectTab('badges')} />
               </div>
 
               <footer className="mt-7 pt-4 border-t border-[#d4a44c]/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-[#8d7d67]">
@@ -264,8 +337,8 @@ export default function App() {
                   Empire of Chinese • Imperial Badge System (Page 1 of 3)
                 </span>
                 <span>
-                  {profile.badgesCollected} Badges Unlocked •{' '}
-                  {profile.honorPoints.toLocaleString()} Honor Points
+                  {profile.totalBadges ?? 128} Badges Unlocked •{' '}
+                  {(profile.empirePointsRaw ?? 12540).toLocaleString()} Empire Points
                 </span>
               </footer>
             </main>
@@ -275,9 +348,10 @@ export default function App() {
           <BadgeLibraryView
             topBar={renderTopBar(true, 'Search badges, categories...')}
             onSelectBadge={handleOpenBadgeDetail}
-            onBackToPage1={() => setActiveTab('home')}
+            onBackToPage1={() => handleSelectTab('home')}
             onOpenPage3={handleOpenDragonLegendPage3}
             equippedBadgeId={equippedBadgeId}
+            badgeProgress={badgeProgress}
             searchQuery={searchQuery}
             showEmbers={prefs.emberEffects}
             badgeArtMode={badgeArtMode}
@@ -289,12 +363,14 @@ export default function App() {
             badge={detailBadge}
             topBar={renderTopBar(true, 'Search badges...')}
             onSelectBadge={handleOpenBadgeDetail}
-            onNavigate={(tab) => setActiveTab(tab)}
+            onNavigate={handleSelectTab}
             isEquipped={equippedBadgeId === detailBadge?.id}
             isTracked={trackedBadges.includes(detailBadge?.id)}
+            badgeProgress={badgeProgress}
+            onAdvanceProgress={handleAdvanceProgress}
             onEquip={handleEquipBadge}
             onToggleTrack={handleToggleTrack}
-            onShare={handleShareBadge}
+            onShare={handleOpenShareCard}
             showEmbers={prefs.emberEffects}
             badgeArtMode={badgeArtMode}
           />
@@ -342,6 +418,21 @@ export default function App() {
           </>
         )}
       </div>
+
+      {/* Real Downloadable 1200x630 PNG Share Card Modal */}
+      {shareModalBadge && (
+        <ShareCardModal
+          badge={shareModalBadge}
+          profile={profile}
+          earnedDate={
+            shareModalBadge.id === 'leg-dragon'
+              ? 'October 26, 2024'
+              : shareModalBadge.earnedDate
+          }
+          onClose={() => setShareModalBadge(null)}
+          onCopyText={handleCopyDecreeText}
+        />
+      )}
 
       {/* Imperial Toast Banner */}
       {toastMessage && (

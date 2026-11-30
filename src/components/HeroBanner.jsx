@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crown, Trophy, Star, ArrowRight } from '@phosphor-icons/react';
+import { Crown, Trophy, Star, ArrowRight } from './PhosphorIcons';
 import { ImperialAvatarCrown } from './ImperialIcons';
 import { USER_PROFILE } from '../data/badgesData';
 import EmberParticles from './EmberParticles';
@@ -88,7 +88,7 @@ export default function HeroBanner({
             <div className="flex items-center gap-1.5">
               <Trophy size={17} weight="duotone" className="text-[#f2c461]" />
               <span className="font-bold text-[#fff4de]">
-                {user.badgesCollected}
+                {user.totalBadges ?? 128}
               </span>
               <span className="text-[#c5b398]">Badges Collected</span>
             </div>
@@ -98,9 +98,9 @@ export default function HeroBanner({
             <div className="flex items-center gap-1.5">
               <Star size={17} weight="fill" className="text-[#f5c85c]" />
               <span className="font-bold text-[#fff4de]">
-                {user.honorPoints.toLocaleString()}
+                {(user.empirePointsRaw ?? 12540).toLocaleString()}
               </span>
-              <span className="text-[#c5b398]">Honor Points</span>
+              <span className="text-[#c5b398]">Empire Points</span>
             </div>
           </div>
 

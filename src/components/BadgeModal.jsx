@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   Medal,
   ArrowSquareOut,
-} from '@phosphor-icons/react';
+} from './PhosphorIcons';
 import { RARITY_STYLES } from '../data/badgesData';
 import BadgeArtwork from './BadgeArtwork';
 
@@ -17,7 +17,7 @@ export default function BadgeModal({
   onEquip,
   onOpenShowcase,
   onClose,
-  badgeArtMode = 'svg',
+  badgeArtMode = 'raster',
 }) {
   useEffect(() => {
     if (!badge) return;
@@ -94,9 +94,9 @@ export default function BadgeModal({
                 <Medal size={17} weight="duotone" />
               </div>
               <div className="mt-1 text-[13px] font-bold text-[#fff3dc]">
-                +{badge.honor}
+                +{badge.xp ?? 250}
               </div>
-              <div className="text-[10px] text-[#9b8a72]">Honor Pts</div>
+              <div className="text-[10px] text-[#9b8a72]">Empire XP</div>
             </div>
 
             <div className="rounded-xl bg-[#1b1512] border border-[#d4a44c]/15 p-2.5 text-center">

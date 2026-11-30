@@ -8,8 +8,10 @@ import {
   UserCircle,
   GearSix,
   ShieldCheck,
+  SpeakerHigh,
+  SpeakerSlash,
   X,
-} from '@phosphor-icons/react';
+} from './PhosphorIcons';
 import { ALL_BADGES, USER_PROFILE, RARITY_STYLES } from '../data/badgesData';
 import { ImperialMenuIcon, CardCornerOrnaments } from './ImperialIcons';
 import BadgeArtwork from './BadgeArtwork';
@@ -24,7 +26,9 @@ export default function TopBar({
   onToggleSidebar,
   transparent = false,
   profile,
-  badgeArtMode = 'svg',
+  badgeArtMode = 'raster',
+  soundEnabled = true,
+  onToggleSound,
   searchPlaceholder = 'Search badges, ranks...',
 }) {
   const user = profile || USER_PROFILE;
@@ -191,8 +195,23 @@ export default function TopBar({
         </div>
       </div>
 
-      {/* Right: Gilded Phosphor Notification Bell + Sovereign User Profile Pill */}
-      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+      {/* Right: Sound Toggle + Gilded Phosphor Notification Bell + Sovereign User Profile Pill */}
+      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        {onToggleSound && (
+          <button
+            onClick={onToggleSound}
+            title={soundEnabled ? 'Mute Imperial Sound Effects' : 'Enable Imperial Sound Effects'}
+            aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            className="imperial-seal-btn relative w-[40px] h-[40px] rounded-full flex items-center justify-center text-[#f2d493] hover:text-[#fff3cc] cursor-pointer"
+          >
+            {soundEnabled ? (
+              <SpeakerHigh size={19} weight="duotone" />
+            ) : (
+              <SpeakerSlash size={19} weight="duotone" className="text-[#8e7d68]" />
+            )}
+          </button>
+        )}
+
         <div ref={notifRef} className="relative">
           <button
             onClick={() => {

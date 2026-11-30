@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight } from './PhosphorIcons';
 import { CardCornerOrnaments } from './ImperialIcons';
 
 export default function PromoCard({ onExploreMore }) {

@@ -8,7 +8,7 @@ import {
   UsersThree,
   GearSix,
   X,
-} from '@phosphor-icons/react';
+} from './PhosphorIcons';
 import {
   PagodaIcon,
   CrownIcon,

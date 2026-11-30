@@ -3,6 +3,7 @@ node_modules/
 
 # Production build
 dist/
+.vercel/
 
 # Local env files
 .env
@@ -13,5 +14,3 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
-
-.vercel

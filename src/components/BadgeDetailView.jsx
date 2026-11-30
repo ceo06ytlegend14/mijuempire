@@ -7,7 +7,9 @@ import {
   ShieldCheck,
   Check,
   Sparkle,
-} from '@phosphor-icons/react';
+  LockSimple,
+  Sword,
+} from './PhosphorIcons';
 import {
   RubyDiamondIcon,
   FieryOrbIcon,
@@ -27,19 +29,21 @@ const DRAGON_LEGEND_RELATED_IDS = [
   'rare-ultimate-emperor',
 ];
 
-function buildUnlockRequirements(badge) {
+function buildUnlockRequirements(badge, progressPct = 100) {
+  const ratio = Math.max(0, Math.min(1, progressPct / 100));
   if (badge.id === 'leg-dragon') {
     return [
-      { label: 'Win 100 Dragon Battles', current: 100, total: 100, tone: 'crimson' },
-      { label: 'Collect 50 Dragon Scales', current: 50, total: 50, tone: 'amber' },
-      { label: 'Reach Imperial Rank 5', current: 5, total: 5, tone: 'crimson' },
+      { label: 'Win 100 Dragon Battles', current: Math.round(100 * ratio), total: 100, tone: 'crimson' },
+      { label: 'Collect 50 Dragon Scales', current: Math.round(50 * ratio), total: 50, tone: 'amber' },
+      { label: 'Reach Imperial Rank 5', current: Math.max(1, Math.round(5 * ratio)), total: 5, tone: 'crimson' },
     ];
   }
-  const base = Math.max(10, Math.round((badge.honor || 200) / 8));
+  const xpVal = badge.xp ?? 250;
+  const base = Math.max(10, Math.round(xpVal / 8));
   return [
-    { label: `Complete ${base} ${badge.categoryTitle} Trials`, current: base, total: base, tone: 'crimson' },
-    { label: `Earn ${badge.honor} Imperial Honor Points`, current: badge.honor, total: badge.honor, tone: 'amber' },
-    { label: 'Verify Sovereign Standing in Realm', current: 5, total: 5, tone: 'crimson' },
+    { label: `Complete ${base} ${badge.categoryTitle} Trials`, current: Math.round(base * ratio), total: base, tone: 'crimson' },
+    { label: `Earn ${xpVal} Imperial XP`, current: Math.round(xpVal * ratio), total: xpVal, tone: 'amber' },
+    { label: 'Verify Sovereign Standing in Realm', current: Math.max(1, Math.round(5 * ratio)), total: 5, tone: 'crimson' },
   ];
 }
 
@@ -57,11 +61,13 @@ export default function BadgeDetailView({
   onNavigate,
   isEquipped,
   isTracked,
+  badgeProgress = {},
+  onAdvanceProgress,
   onEquip,
   onToggleTrack,
   onShare,
   showEmbers = true,
-  badgeArtMode = 'svg',
+  badgeArtMode = 'raster',
 }) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
@@ -100,9 +106,12 @@ export default function BadgeDetailView({
     return [...sameCat, ...others].slice(0, 5);
   }, [activeBadge]);
 
+  const activeProgress = badgeProgress[activeBadge.id] ?? 100;
+  const isLocked = activeProgress < 100;
+
   const requirements = useMemo(
-    () => buildUnlockRequirements(activeBadge),
-    [activeBadge]
+    () => buildUnlockRequirements(activeBadge, activeProgress),
+    [activeBadge, activeProgress]
   );
 
   const categoryChipLabel =
@@ -276,6 +285,7 @@ export default function BadgeDetailView({
                     badge={activeBadge}
                     mode={badgeArtMode}
                     hero={true}
+                    locked={isLocked}
                   />
                 </div>
               </div>
@@ -327,7 +337,7 @@ export default function BadgeDetailView({
                 </h2>
                 <span className="shrink-0 mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#241913] border border-[#e3b558]/40 text-[11px] font-bold text-[#f7d37c]">
                   <Sparkle size={13} weight="fill" className="text-[#f7c852]" />
-                  +{activeBadge.honor}
+                  +{activeBadge.xp ?? 250} XP
                 </span>
               </div>
 
@@ -343,21 +353,37 @@ export default function BadgeDetailView({
                   <span>{categoryChipLabel}</span>
                 </span>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#2a1f16]/95 border border-[#e5b85c]/45 text-[12px] font-semibold text-[#ffe4a0]">
-                  <GoldLockIcon className="w-4 h-4" />
-                  <span>Unlocked</span>
-                </span>
+                {isLocked ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#241612]/95 border border-[#f59e0b]/55 text-[12px] font-semibold text-[#ffd685]">
+                    <LockSimple size={14} weight="fill" className="text-[#f5b442]" />
+                    <span>In Progress • {activeProgress}%</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#2a1f16]/95 border border-[#e5b85c]/45 text-[12px] font-semibold text-[#ffe4a0]">
+                    <GoldLockIcon className="w-4 h-4" />
+                    <span>Unlocked</span>
+                  </span>
+                )}
               </div>
 
-              {/* Earned Date */}
+              {/* Earned Date or Progression Status */}
               <div className="mt-3 flex items-center gap-2 text-[13px] text-[#cbb89b]">
                 <GoldCalendarIcon className="w-4 h-4 shrink-0" />
-                <span>
-                  Earned:{' '}
-                  <strong className="font-semibold text-[#fff3da]">
-                    {earnedLabel}
-                  </strong>
-                </span>
+                {isLocked ? (
+                  <span>
+                    Status:{' '}
+                    <strong className="font-semibold text-[#ffd98a]">
+                      {100 - activeProgress}% remaining to unlock
+                    </strong>
+                  </span>
+                ) : (
+                  <span>
+                    Earned:{' '}
+                    <strong className="font-semibold text-[#fff3da]">
+                      {earnedLabel}
+                    </strong>
+                  </span>
+                )}
               </div>
 
               {/* Lore Quote */}
@@ -424,21 +450,33 @@ export default function BadgeDetailView({
                   <span>Share</span>
                 </button>
 
-                <button
-                  onClick={() => onEquip(activeBadge)}
-                  className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-lg text-[12px] sm:text-[12.5px] font-bold transition-all cursor-pointer ${
-                    isEquipped
-                      ? 'bg-[#2a1f16] border border-[#f1c668] text-[#ffe7a1]'
-                      : 'btn-gold-cta'
-                  }`}
-                >
-                  {isEquipped ? (
-                    <Check size={16} weight="bold" className="shrink-0" />
-                  ) : (
-                    <ShieldCheck size={16} weight="bold" className="shrink-0" />
-                  )}
-                  <span>{isEquipped ? 'Equipped' : 'Equip'}</span>
-                </button>
+                {isLocked ? (
+                  <button
+                    onClick={() => onAdvanceProgress?.(activeBadge)}
+                    className="btn-gold-cta inline-flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-lg text-[12px] sm:text-[12.5px] font-bold cursor-pointer"
+                  >
+                    <Sword size={16} weight="bold" className="shrink-0" />
+                    <span className="truncate">
+                      {activeProgress >= 75 ? 'Unlock Now!' : 'Advance +25%'}
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => onEquip(activeBadge)}
+                    className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-lg text-[12px] sm:text-[12.5px] font-bold transition-all cursor-pointer ${
+                      isEquipped
+                        ? 'bg-[#2a1f16] border border-[#f1c668] text-[#ffe7a1]'
+                        : 'btn-gold-cta'
+                    }`}
+                  >
+                    {isEquipped ? (
+                      <Check size={16} weight="bold" className="shrink-0" />
+                    ) : (
+                      <ShieldCheck size={16} weight="bold" className="shrink-0" />
+                    )}
+                    <span>{isEquipped ? 'Equipped' : 'Equip'}</span>
+                  </button>
+                )}
               </div>
             </div>
           </aside>
