@@ -123,69 +123,21 @@ export default function BadgeDetailView({
           (b.categoryId === activeBadge.categoryId || b.rarity === activeBadge.rarity)
       ).slice(0, 5);
 
-  const isDragonHero = activeBadge.id === 'leg-dragon';
-
   return (
     <main className="relative flex-1 flex flex-col min-h-screen overflow-hidden">
       {/* Full-Bleed Scenic Background */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        {isDragonHero ? (
-          /* Unified seamless Page 3 artwork + mathematically locked SVG golden calligraphy inside the blank pedestal plaque */
-          <svg
-            viewBox="0 0 1264 842"
-            preserveAspectRatio="xMidYMid slice"
-            className="w-full h-full block"
-            aria-label="Dragon Legend Imperial Pedestal Showcase"
-          >
-            <defs>
-              <linearGradient id="plaqueTextGold" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#FFF8D8" />
-                <stop offset="52%" stopColor="#F3CA6E" />
-                <stop offset="100%" stopColor="#C88D32" />
-              </linearGradient>
-              <filter id="plaqueTextGlow" x="-20%" y="-40%" width="140%" height="180%">
-                <feDropShadow dx="0" dy="2" stdDeviation="3.5" floodColor="#000000" floodOpacity="0.95" />
-                <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#F5B841" floodOpacity="0.45" />
-              </filter>
-            </defs>
-            <image
-              href="/assets/page3-dragon-stage.jpg"
-              x="0"
-              y="0"
-              width="1264"
-              height="842"
-              preserveAspectRatio="none"
-            />
-            <text
-              x="474"
-              y="539"
-              textAnchor="middle"
-              dominantBaseline="central"
-              fill="url(#plaqueTextGold)"
-              filter="url(#plaqueTextGlow)"
-              style={{
-                fontFamily: "'Kaushan Script', 'Playfair Display', Georgia, serif",
-                fontSize: '34px',
-                letterSpacing: '0.5px',
-              }}
-            >
-              Dragon Legend
-            </text>
-          </svg>
-        ) : (
-          <img
-            src="/assets/detail-stage-bg.jpg"
-            alt="Imperial Palace Mountain Vista"
-            className="w-full h-full object-cover object-center"
-          />
-        )}
-        {/* Subtle edge darkening so TopBar & bottom cards read crisply without dulling the dragon */}
+        <img
+          src="/assets/detail-stage-bg.jpg"
+          alt="Imperial Palace Mountain Vista"
+          className="w-full h-full object-cover object-center"
+        />
+        {/* Subtle edge darkening so TopBar & bottom cards read crisply */}
         <div
           className="absolute inset-0"
           style={{
-            background: isDragonHero
-              ? 'linear-gradient(180deg, rgba(10,6,7,0.42) 0%, rgba(10,6,7,0.04) 22%, rgba(10,6,7,0.06) 72%, rgba(10,6,7,0.72) 100%)'
-              : 'linear-gradient(180deg, rgba(10,7,8,0.52) 0%, rgba(12,8,9,0.22) 26%, rgba(12,8,9,0.42) 72%, rgba(10,7,7,0.90) 100%)',
+            background:
+              'linear-gradient(180deg, rgba(10,7,8,0.52) 0%, rgba(12,8,9,0.22) 26%, rgba(12,8,9,0.42) 72%, rgba(10,7,7,0.90) 100%)',
           }}
         />
       </div>
@@ -230,12 +182,8 @@ export default function BadgeDetailView({
             <ChevronRight className="w-5 h-5" />
           </button>
 
-          {isDragonHero ? (
-            /* Unified stage artwork + locked SVG plaque text already centered cleanly behind left column */
-            <div className="w-full h-full min-h-[380px] sm:min-h-[470px] xl:min-h-[520px]" />
-          ) : (
-            /* Dynamic Pedestal Showcase for all other 60 badges when cycling < > or clicking any badge */
-            <div className="relative flex flex-col items-center justify-center w-full">
+          {/* Dynamic Pedestal Showcase for all badges including Dragon Legend */}
+          <div className="relative flex flex-col items-center justify-center w-full">
               {/* Rotating sunburst + radiant glow behind badge */}
               <div className="pointer-events-none absolute top-[2%] left-1/2 -translate-x-1/2 w-[380px] h-[380px] rounded-full imperial-sunburst opacity-75" />
               <div
@@ -260,7 +208,7 @@ export default function BadgeDetailView({
               <div className="relative z-20 -mb-14 sm:-mb-16 animate-float-majestic">
                 <div className="relative w-[290px] h-[290px] sm:w-[345px] sm:h-[345px] flex items-center justify-center">
                   <div className="absolute inset-4 rounded-full p-[7px] avatar-gold-ring">
-                    <div className="relative w-full h-full rounded-full bg-gradient-to-b from-[#3d140c]/95 via-[#180a08]/95 to-[#2f1109]/95 flex items-center justify-center p-8 shadow-[inset_0_0_46px_rgba(255,134,36,0.52)]">
+                    <div className="relative w-full h-full rounded-full bg-gradient-to-b from-[#3d140c]/95 via-[#180a08]/95 to-[#2f1109]/95 flex items-center justify-center p-3.5 shadow-[inset_0_0_46px_rgba(255,134,36,0.52)]">
                       <BadgeEmblem
                         badge={activeBadge}
                         className="relative z-10 w-full h-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)]"
@@ -289,7 +237,6 @@ export default function BadgeDetailView({
                 </div>
               </div>
             </div>
-          )}
         </div>
 
         {/* Right: Translucent Imperial Dossier Card (exact match to screenshot) */}
@@ -531,7 +478,7 @@ export default function BadgeDetailView({
               <div className="relative w-[82px] h-[82px] shrink-0 rounded-full p-[2px] bg-gradient-to-b from-[#ffebaa]/80 via-[#d88e2e]/50 to-[#702612]/60 shadow-[0_0_24px_rgba(244,162,48,0.55)] overflow-hidden flex items-center justify-center">
                 <BadgeEmblem
                   badge={activeBadge}
-                  className="w-full h-full p-1"
+                  className="w-full h-full"
                 />
               </div>
 

@@ -211,35 +211,35 @@ function MedallionDefs({ uid, palette }) {
 function ImperialFrame({ uid, palette, variant = 'octagon' }) {
   return (
     <g>
-      <circle cx="50" cy="50" r="46" fill={`url(#${uid}-aura)`} />
+      <circle cx="50" cy="50" r="49" fill={`url(#${uid}-aura)`} />
       {variant === 'octagon' ? (
         <>
           {/* Outer beveled imperial octagon */}
           <polygon
-            points="33,6 67,6 94,33 94,67 67,94 33,94 6,67 6,33"
+            points="31.5,3 68.5,3 97,31.5 97,68.5 68.5,97 31.5,97 3,68.5 3,31.5"
             fill={`url(#${uid}-rim)`}
             stroke={palette.rimLight}
-            strokeOpacity="0.55"
+            strokeOpacity="0.6"
             strokeWidth="1.2"
           />
           <polygon
-            points="35.5,11 64.5,11 89,35.5 89,64.5 64.5,89 35.5,89 11,64.5 11,35.5"
+            points="34.5,8.5 65.5,8.5 91.5,34.5 91.5,65.5 65.5,91.5 34.5,91.5 8.5,65.5 8.5,34.5"
             fill={`url(#${uid}-core)`}
             stroke={palette.rimMid}
             strokeWidth="1.4"
           />
           {/* Corner imperial rivets */}
           {[
-            [35, 11],
-            [65, 11],
-            [89, 35],
-            [89, 65],
-            [65, 89],
-            [35, 89],
-            [11, 65],
-            [11, 35],
+            [34.5, 8.5],
+            [65.5, 8.5],
+            [91.5, 34.5],
+            [91.5, 65.5],
+            [65.5, 91.5],
+            [34.5, 91.5],
+            [8.5, 65.5],
+            [8.5, 34.5],
           ].map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r="1.5" fill={palette.rimLight} opacity="0.85" />
+            <circle key={i} cx={cx} cy={cy} r="1.6" fill={palette.rimLight} opacity="0.88" />
           ))}
         </>
       ) : (
@@ -248,32 +248,32 @@ function ImperialFrame({ uid, palette, variant = 'octagon' }) {
           <circle
             cx="50"
             cy="50"
-            r="43"
+            r="46"
             fill={`url(#${uid}-rim)`}
             stroke={palette.rimLight}
-            strokeOpacity="0.5"
+            strokeOpacity="0.55"
             strokeWidth="1.2"
           />
           <circle
             cx="50"
             cy="50"
-            r="37"
+            r="39.5"
             fill={`url(#${uid}-core)`}
             stroke={palette.rimMid}
             strokeWidth="1.4"
           />
           {/* Cardinal cloud lugs */}
-          <circle cx="50" cy="7.5" r="2.2" fill={palette.rimLight} />
-          <circle cx="50" cy="92.5" r="2.2" fill={palette.rimLight} />
-          <circle cx="7.5" cy="50" r="2.2" fill={palette.rimLight} />
-          <circle cx="92.5" cy="50" r="2.2" fill={palette.rimLight} />
+          <circle cx="50" cy="5.5" r="2.3" fill={palette.rimLight} />
+          <circle cx="50" cy="94.5" r="2.3" fill={palette.rimLight} />
+          <circle cx="5.5" cy="50" r="2.3" fill={palette.rimLight} />
+          <circle cx="94.5" cy="50" r="2.3" fill={palette.rimLight} />
         </>
       )}
       {/* Inner etched rune ring */}
       <circle
         cx="50"
         cy="50"
-        r="32.5"
+        r="34.5"
         fill="none"
         stroke={palette.rimLight}
         strokeOpacity="0.28"
@@ -577,6 +577,8 @@ export function BadgeEmblem({ badge, className = 'w-full h-full' }) {
   return (
     <svg
       viewBox="0 0 100 100"
+      preserveAspectRatio="xMidYMid meet"
+      overflow="visible"
       fill="none"
       className={`${className} ${isLocked ? 'opacity-55 saturate-50' : ''}`}
       role="img"
