@@ -46,7 +46,18 @@ export default function App() {
       ALL_BADGES[0]
   );
 
-  const [profile, setProfile] = useState(saved?.profile || USER_PROFILE);
+  const [profile, setProfile] = useState(() => ({
+    ...USER_PROFILE,
+    ...(saved?.profile || {}),
+    badgesCollected:
+      saved?.profile?.badgesCollected ??
+      saved?.profile?.totalBadges ??
+      USER_PROFILE.badgesCollected,
+    honorPoints:
+      saved?.profile?.honorPoints ??
+      saved?.profile?.empirePointsRaw ??
+      USER_PROFILE.honorPoints,
+  }));
   const [equippedBadgeId, setEquippedBadgeId] = useState(
     saved?.equippedBadgeId || 'rank-emperor'
   );
